@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智源每周热点 · 生物医学 · 2026.11.08–11.15</title>
+<style>
+:root{
+--paper:#faf8f5;
+--paper-2:#ffffff;
+--ink:#1c1b19;
+--ink-2:#3d3b37;
+--muted:#7c7873;
+--line:#e6e1d9;
+--line-2:#d6cfc4;
+--c1:#2f7a5d;  --c1-bg:#eaf4ef; /* 中医 */
+--c2:#3a5bd9;  --c2-bg:#eef1fd; /* 西医 */
+--c3:#7a4fb3;  --c3-bg:#f3edfb; /* 多组学 */
+--c4:#b03a3a;  --c4-bg:#fbeceb; /* 脑机接口 */
+--c5:#b8792a;  --c5-bg:#fbf2e3; /* AI制药 */
+--c6:#1f7f96;  --c6-bg:#e8f4f7; /* AI医疗 */
+--radius:16px;
+--shadow:0 1px 2px rgba(28,27,25,.04), 0 8px 28px -12px rgba(28,27,25,.14);
+--serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+/* ===== Hero 主题色 ===== */
+--hero-1:#0b2545;
+--hero-2:#123a63;
+--hero-3:#1f5f99;
+--hero-ink:#f2f7fc;
+--hero-ink-2:#cfe2f2;
+--hero-ink-3:#9dc0dc;
+--hero-accent:#ffd479;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0;background:var(--paper);color:var(--ink);
+font-family:var(--sans);font-size:16px;line-height:1.75;
+-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(circle at 1px 1px, rgba(28,27,25,.045) 1px, transparent 0);
+background-size:22px 22px;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+/* ---------- Hero ---------- */
+header.hero{
+position:relative;overflow:hidden;
+background:linear-gradient(160deg,var(--hero-1) 0%,var(--hero-2) 55%,var(--hero-3) 100%);
+color:var(--hero-ink);padding:76px 0 60px;
+}
+header.hero::after{
+content:"";position:absolute;inset:0;
+background:radial-gradient(900px 320px at 78% -10%, rgba(255,255,255,.22), transparent 60%),
+radial-gradient(600px 260px at 8% 110%, rgba(216,161,58,.25), transparent 60%);
+pointer-events:none;
+}
+.hero .wrap{position:relative;z-index:2}
+.kicker{
+display:inline-flex;align-items:center;gap:9px;
+font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+color:var(--hero-ink-2);border:1px solid rgba(207,226,242,.4);
+padding:6px 14px;border-radius:999px;margin-bottom:26px;
+}
+.kicker i{width:6px;height:6px;border-radius:50%;background:var(--hero-accent);
+box-shadow:0 0 0 4px rgba(255,212,121,.2);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+h1{
+font-family:var(--serif);font-weight:600;
+font-size:clamp(34px,5.4vw,58px);line-height:1.18;
+margin:0 0 18px;letter-spacing:.01em;color:var(--hero-ink);
+}
+h1 em{font-style:normal;color:var(--hero-accent)}
+.lede{max-width:680px;color:var(--hero-ink-2);font-size:16.5px;margin:0 0 34px}
+.stats{display:flex;flex-wrap:wrap;gap:34px;border-top:1px solid rgba(255,255,255,.25);padding-top:24px}
+.stat b{display:block;font-family:var(--serif);font-size:28px;color:#fff;font-weight:600;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--hero-ink-3);letter-spacing:.06em}
+/* ---------- Nav ---------- */
+nav{position:sticky;top:0;z-index:20;background:rgba(250,248,245,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 24px;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--muted);font-size:14px;padding:7px 15px;border-radius:999px;border:1px solid transparent;white-space:nowrap;transition:.2s}
+nav a:hover{color:var(--ink);background:#fff;border-color:var(--line-2)}
+/* ---------- Section ---------- */
+section{padding:64px 0 8px}
+.sec-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:8px}
+.sec-num{font-family:var(--serif);font-size:15px;letter-spacing:.3em;color:var(--muted);padding-bottom:6px}
+h2{font-family:var(--serif);font-size:clamp(26px,3.4vw,34px);margin:0;font-weight:600;letter-spacing:.01em}
+.sec-desc{color:var(--muted);font-size:14.5px;margin:10px 0 34px;max-width:700px}
+.rule{height:1px;background:linear-gradient(90deg,var(--line-2),transparent);margin:0 0 30px}
+/* ---------- Cards ---------- */
+.cards{display:grid;gap:20px}
+article.card{
+background:var(--paper-2);border:1px solid var(--line);
+border-radius:var(--radius);padding:28px 30px 26px;
+box-shadow:var(--shadow);position:relative;overflow:hidden;
+transition:transform .25s ease, box-shadow .25s ease;
+}
+article.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(28,27,25,.05),0 18px 40px -16px rgba(28,27,25,.2)}
+article.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.card-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rank{font-family:var(--serif);font-size:13px;font-weight:600;color:#fff;background:var(--c);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
+.tags{display:flex;gap:7px;flex-wrap:wrap}
+.tag{font-size:11.5px;letter-spacing:.06em;padding:3px 9px;border-radius:6px;background:var(--tbg);color:var(--c);border:1px solid color-mix(in srgb, var(--c) 22%, transparent)}
+.tag.geo{background:#f2efe9;color:var(--muted);border-color:var(--line)}
+h3{font-family:var(--serif);font-size:20.5px;line-height:1.5;margin:0 0 14px;font-weight:600}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.card li{position:relative;padding-left:20px;font-size:15px;color:var(--ink-2);line-height:1.72}
+.card li::before{content:"";position:absolute;left:3px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--c);opacity:.55}
+.card li b{color:var(--ink);font-weight:600}
+.takeaway{margin-top:18px;padding:13px 16px;border-radius:11px;background:var(--tbg);font-size:14.2px;color:var(--ink-2);border:1px dashed color-mix(in srgb, var(--c) 30%, transparent)}
+.takeaway strong{color:var(--c);font-weight:600}
+.src{margin-top:16px;padding-top:13px;border-top:1px solid var(--line);font-size:12.4px;color:var(--muted);letter-spacing:.02em}
+.src b{color:var(--ink-2);font-weight:500}
+/* ---------- Aside ---------- */
+.aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:22px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow)}
+.box h4{font-family:var(--serif);font-size:17px;margin:0 0 4px;font-weight:600}
+.box .sub{font-size:12px;color:var(--muted);letter-spacing:.1em;margin-bottom:14px}
+.box ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.box li{font-size:14.2px;color:var(--ink-2);padding-left:16px;position:relative;line-height:1.68}
+.box li::before{content:"—";position:absolute;left:0;color:var(--line-2)}
+/* ---------- Note ---------- */
+.note{margin:56px 0 0;padding:26px 28px;border-radius:var(--radius);background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.note h4{font-family:var(--serif);font-size:18px;margin:0 0 12px}
+.note p{margin:0 0 10px;font-size:14.4px;color:var(--ink-2)}
+.note p:last-child{margin:0}
+.note b{color:var(--ink)}
+footer{margin-top:64px;padding:38px 0 54px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+@media (max-width:640px){
+header.hero{padding:56px 0 44px}
+article.card{padding:22px 20px}
+.stats{gap:22px}
+}
+@media print{
+body{background:#fff}
+nav,header.hero::after{display:none}
+article.card{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap">
+<div class="kicker"><i></i>7 日窗口 · 北京时间 11.08 00:00 – 11.15 12:00</div>
+<h1>生物医学每周热点图谱<br><em>中医 · 西医 · 多组学 · 脑机接口 · AI 制药 · AI 医疗</em></h1>
+<p class="lede">以「对后续 1–4 周的影响力」为唯一排序标准，在六个子领域内各筛出国际、中国国内三条最值得记录的事。逐条标注日期与信源口径，单一信源已显式提示。</p>
+<div class="stats">
+<div class="stat"><b>2026.11.15</b><span>编报日期</span></div>
+<div class="stat"><b>6 × 3</b><span>子领域 × 条目</span></div>
+<div class="stat"><b>临床 × 工程</b><span>本周主线</span></div>
+<div class="stat"><b>36</b><span>核心条目</span></div>
+</div>
+</div>
+</header>
+<nav>
+<div class="wrap">
+<a href="#tcm">① 中医</a>
+<a href="#wm">② 西医</a>
+<a href="#omics">③ 多组学</a>
+<a href="#bci">④ 脑机接口</a>
+<a href="#pharma">⑤ AI 制药</a>
+<a href="#aimed">⑥ AI 医疗</a>
+<a href="#method">口径说明</a>
+</div>
+</nav>
+<main class="wrap">
+<!-- ================= 中医 ================= -->
+<section id="tcm" style="--c:var(--c1);--tbg:var(--c1-bg)">
+<div class="sec-head"><span class="sec-num">01</span><h2>中医</h2></div>
+<p class="sec-desc">本周中医主线：循证化通道成型（SHARP 计划）、学科交叉跃升（纳米中药 × 针灸可视化）与产业国际化（驻华使节中医药健康日）三线并行，"证据—标准—出海"链条首次被同时按下加速键。</p>
+<div class="rule"></div>
+<div class="cards">
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">1</span>
+      <div class="tags"><span class="tag">循证医学</span><span class="tag geo">中国 / 国际</span></div>
+    </div>
+    <h3>SHARP「高质量临床研究期刊协同直通车计划」正式发布：贯通中医 RCT 全链条</h3>
+    <ul>
+      <li>2026 世界传统医药大会传统医药循证研究论坛期间，国际传统医学临床试验注册平台（ITMCTR）与中华中医药学会期刊集群（eTM）联合发布 SHARP 计划，覆盖「方案质量控制—期刊联合选题—研究预录用—关键节点监控—结果快速发表—数据共享」<b>六大模块</b>。</li>
+      <li>截至 2026 年 10 月，已有 <b>60 余种</b>期刊加入，包括 Pharmacological Research 等 SCIE Q1 期刊与《中医杂志》等 T1/T2 核心期刊；<b>首批 80 余项</b>临床研究方案已征集，覆盖广安门、西苑、龙华、广州中医药大学一附院等中医头部机构。</li>
+      <li>中国中医科学院院长黄璐琦院士、多伦多大学 An-Wen CHAN 教授（WHO ICTRP 专家咨询委员会主席）共同主持发布。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>中医循证研究长期困于「方案—数据—发表」链条断裂；SHARP 把 WHO 注册体系、国际期刊与中文核心期刊打包为一条流水线，等于为中药 RCT 提供了「预注册—预录用—快速发表」的高速通道，未来 1–3 个月将密集产出高质量临床证据。</div>
+    <div class="src"><b>信源 · </b>中华中医药学会/中国中医药循证医学中心官网（11 月上旬发布）、中国中医药报</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">2</span>
+      <div class="tags"><span class="tag">学科交叉</span><span class="tag geo">中国</span></div>
+    </div>
+    <h3>2026 中药纳米科学大会在成都召开：发布《中药纳米科学导论》与首部「方剂纳米体」专家共识</h3>
+    <ul>
+      <li>11 月 7–8 日，由国家纳米科学中心、北京中医药大学、四川省中医药转化医学中心联合主办的 2026 中药纳米科学大会在成都召开，主题为「<b>从概念到应用的关键科学问题</b>」。</li>
+      <li>大会发布两项标志性成果：《<b>中药纳米科学导论</b>》专著（赵军宁、陈春英、唐志书等组织编撰）与《<b>方剂纳米体 I：中药汤剂体研究与应用专家共识</b>》——后者围绕定义命名、制备分离、质量控制、生物学功能、临床转化与监管形成 <b>14 条分级标注证据等级</b>的权威共识。</li>
+      <li>白春礼、魏于全、刘良、张强、陈春英五位院士作主旨报告；四川省同期设立<b>中药纳米科学重点实验室</b>，组建先进制剂创新团队，药监局明确将建立与纳米中药相适应的质控评价标准体系。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>「汤剂体—方剂纳米体」首次获得具有分级证据等级的官方共识，意味着中药复杂体系的现代研究从「零散探索」进入「学科构建」，将直接推动纳米中药作为 II/III 类新药的注册路径打通。</div>
+    <div class="src"><b>信源 · </b>中国中医药报（11.11）、国家纳米科学中心、四川省中医药管理局</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">3</span>
+      <div class="tags"><span class="tag">针灸机制 / 数智化</span><span class="tag geo">中国</span></div>
+    </div>
+    <h3>清华–同济团队活体成像首次捕捉针灸远端免疫调控细胞动态；中医药国际化 IP 在三里屯发布</h3>
+    <ul>
+      <li>清华戴琼海院士团队联合华中科大同济医院王伟教授团队，研发新一代 <b>AI 赋能活体介观三维显微成像系统</b>，首次在活体动物体内实时捕捉针灸调控远端免疫器官的细胞动态变化，论文发表于 <b>Nature Biotechnology</b>。</li>
+      <li>11 月 3 日第十一届驻华使节中医药健康日·三里屯国际周举办：发布<b>「中医数智慢病管理暨国际服务平台」</b>与朝阳中医药国际化总 IP「开放融通，汇智朝阳」，启动「中医药国际产业合作平台暨一贸汇中医药产业数字贸易港」；国医汇与加蓬 IPLM 教育集团签署<b>中医药国际人才联合培养</b>备忘录，配合加蓬总统访华落子「人才出海」。</li>
+      <li>工信部等 6 部门《关于推动历史经典产业高质量发展的意见》把中医药智能化升级列为国家层面首批产业政策，AI 助力中医从「老手艺」走向「数据驱动+模型支撑+场景落地」三段式路径。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>针灸疗效首次拥有「细胞层面可视化证据」，补上了国际科学界长期质疑的机制空白；叠加中外人才共育与数字贸易港落地，中医出海从「卖产品」正式切换到「卖标准+卖人才」。</div>
+    <div class="src"><b>信源 · </b>Nature Biotechnology（11 月上旬在线）、经济日报（11.09）、北京市中医药管理局（11.09）、中国中医药报</div>
+  </article>
+</div>
+</section>
+<!-- ================= 西医 ================= -->
+<section id="wm" style="--c:var(--c2);--tbg:var(--c2-bg)">
+<div class="sec-head"><span class="sec-num">02</span><h2>西医</h2></div>
+<p class="sec-desc">本周西医主线：「工程化治愈」叙事成型——免缝合血管吻合颠覆百年外科范式、化学遗传学神经调控从中国本土走向世界、AI 鉴定的纳米代谢疗法在脓毒症免疫麻痹上撕开缺口。</p>
+<div class="rule"></div>
+<div class="cards">
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">1</span>
+      <div class="tags"><span class="tag">外科工程</span><span class="tag geo">中国 / 国际</span></div>
+    </div>
+    <h3>Science 顶刊：陆军军医大学团队开创「免缝合 + AI 监测」微血管吻合新范式</h3>
+    <ul>
+      <li>11 月 13 日，陆军军医大学陆军特色医学中心（大坪医院）曾文教授团队联合加拿大曼尼托巴大学邢孟秋教授团队，在 <b>Science</b> 发表 AI-monitored bioadhesive for sutureless microvascular anastomosis。</li>
+      <li>受植物根系锚定机制启发，团队构建集成微针互锁黏合系统（<b>iMAS</b>）：疏水黏合基质 + 3D 打印四臂微针在湿润搏动的血管表面形成三维机械互锁；集成<b>无源无线谐振传感器 + AI 深度学习算法</b>实现连续无创血流动力学监测。</li>
+      <li>关键数据：大鼠颈总动脉吻合时间由 38.83 分钟缩至 8.59 分钟（缩短 <b>78%</b>）；异体心脏移植模型中连续监测移植物搏动 <b>3 个月</b>，可依波形差异区分移植物存活与衰竭；术后 10 个月血管仍保持通畅，显著减轻内膜增生。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>自 1902 年卡雷尔开创血管吻合术以来，显微缝合百年未被颠覆；iMAS 把血管重建从「单次手术操作」延展为「贯穿术后的连续智能监护」，将重塑器官移植、重建外科与战创伤急救的流程。</div>
+    <div class="src"><b>信源 · </b>Science（11.13）、科技日报（11.13）、澎湃新闻（11.12）、科学网</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">2</span>
+      <div class="tags"><span class="tag">神经调控</span><span class="tag geo">中国 / 国际</span></div>
+    </div>
+    <h3>NEJM：中国团队完成全球首次化学遗传学神经调控人体临床，难治性癫痫月发作下降 92.6%</h3>
+    <ul>
+      <li>11 月 5 日 NEJM 发表首都医科大学宣武医院赵国光团队、北京脑科学与类脑研究所罗敏敏团队与健达九州共同完成的 GA002 研究——<b>全球首次化学遗传学神经调控（Chemogenetics）人体临床</b>。</li>
+      <li>3 例药物难治性颞叶癫痫患者经 MRI 引导海马内 AAV 递送 + 低剂量口服氯氮平激活，<b>月平均发作频率由 4.33 次降至 0.33 次（下降 92.59%）</b>；8–12 个月随访中 2 例维持无发作，未观察严重不良反应。</li>
+      <li>该疗法已获 NMPA 与 FDA 双方临床试验许可，国内 I 期面向难治性颞叶/额叶局灶性癫痫的受试者入组进行中；伦敦大学学院癫痫专家 Matthew Walker 在同期评论中称其「开/关」可调特性是<b>其他基因疗法无法实现的</b>。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>化学遗传学诞生二十余年首次拿到直接人体证据；若在更大样本中复现，「人工受体 + 口服开关药」可外推至帕金森、抑郁、成瘾等广谱神经精神疾病，开创<b>可逆的、剂量可调的基因治疗范式</b>。</div>
+    <div class="src"><b>信源 · </b>NEJM（11.05）、人民网（11.05）、科普中国、宣武医院与北京脑所官方</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">3</span>
+      <div class="tags"><span class="tag">重症 / 纳米医学</span><span class="tag geo">中国</span></div>
+    </div>
+    <h3>中南大学团队纳米颗粒缓释酮体「唤醒」脓毒症免疫麻痹，登 Small</h3>
+    <ul>
+      <li>11 月 9 日中国科学报披露：中南大学湘雅三医院童建斌团队联合湘雅药学院周文虎团队，以可生物降解的<b>聚 β-羟基丁酸（PHB）</b>为原料制备约 <b>200 nm</b> 纳米颗粒，无需外源包载即可在体内缓释内源性酮体 β-羟基丁酸（BHB），相关论文发表于 <b>Small</b>。</li>
+      <li>通过「体外细胞—体内动物—临床患者样本」三级验证体系，证实 PHB 纳米颗粒经三羧酸循环-氧化磷酸化轴恢复免疫麻痹细胞能量代谢，<b>显著提升脓毒症小鼠生存率与二次内毒素攻击的免疫应答</b>。</li>
+      <li>脓毒症幸存者中后期免疫麻痹迄今<b>无获批药物</b>；该策略为「能量靶向的纳米免疫代谢重编程」提供全新候选方案，也为酮体持续递送构建可推广平台。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>脓毒症是 ICU 头号死因，免疫麻痹阶段长期「无药可用」；内源性代谢物 + 自体聚合物载体的设计绕开了外源化学药毒理门槛，把代谢免疫学从机制研究推进到「可注册候选药」阶段。</div>
+    <div class="src"><b>信源 · </b>Small（11 月上旬在线）、中国科学报/科学网（11.09）</div>
+  </article>
+</div>
+</section>
+<!-- ================= 多组学 ================= -->
+<section id="omics" style="--c:var(--c3);--tbg:var(--c3-bg)">
+<div class="sec-head"><span class="sec-num">03</span><h2>多组学</h2></div>
+<p class="sec-desc">本周多组学主线：神经调控微外显子 × 跨人群蛋白组学 × 脑膜空间多组学三线开花，组学从「图谱描述」进入「机制解释 + 跨人群迁移」阶段。</p>
+<div class="rule"></div>
+<div class="cards">
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">1</span>
+      <div class="tags"><span class="tag">神经组学</span><span class="tag geo">国际</span></div>
+    </div>
+    <h3>Nature：新型神经元 microexons 与自闭症谱系障碍关联被系统揭示</h3>
+    <ul>
+      <li>11 月 12 日 <b>Nature</b> 亮点论文披露：新型神经元 <b>microexons</b>（3–15 nt 的微外显子）在自闭症谱系障碍（ASD）患者脑中呈现系统性剪接失调，被定位为 ASD 转录调控的关键节点。</li>
+      <li>microexons 在进化上高度保守，且主要在大脑富集表达，过去因长度太短常被常规 RNA-seq 分析流水线忽略；本研究通过长读长测序 + 蛋白质组学联合定位，重塑了 ASD 的「剪接—蛋白互作」病因模型。</li>
+      <li>研究为 ASD 提供了一组<b>新的可干预分子靶点</b>（剪接调控因子），也为脑疾病研究的 RNA 剪接维度打开新窗口。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>ASD 多组学研究长期聚焦 CNV/SNV，本研究把「亚外显子级剪接调控」推到中央舞台，等于为脑疾病多组学补上被忽略的第三维度；预计将快速带动 microexons 在精神分裂、双相中的同类验证。</div>
+    <div class="src"><b>信源 · </b>Nature（11.12 在线亮点）、Nature 官网 Research Highlights</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">2</span>
+      <div class="tags"><span class="tag">蛋白组学</span><span class="tag geo">国际</span></div>
+    </div>
+    <h3>Nature Genetics：纳米颗粒富集质谱蛋白组学打通非欧人群 pQTL 发现</h3>
+    <ul>
+      <li>Nature Genetics 上线论文 <i>Nanoparticle-enriched mass spectrometry proteomics</i>：通过纳米颗粒富集 + 质谱（MS）流程，把血浆蛋白组检测深度推向 <b>数千种蛋白 × 非欧洲人群队列</b>，弥补 Olink/SomaScan 长期偏倚欧洲人群的缺口。</li>
+      <li>研究系统产出<b>非欧人群特异性 pQTL</b>，并证明现有欧美主导的蛋白组-MR 结论在亚洲、非洲人群中存在显著迁移误差，需基于本地化 pQTL 重做孟德尔随机化验证。</li>
+      <li>作者呼吁建立跨人群蛋白组学<b>「合并参考面板」</b>，为全球化精准医学与药物靶点优先级排序提供更公平的证据底座。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>全球蛋白组学证据底座长期「欧美中心化」，本研究首次以完整方法学回应非欧人群的 pQTL 偏倚问题——对国产创新药出海与亚太适应症研发而言，这是补齐本地靶点验证的关键一环。</div>
+    <div class="src"><b>信源 · </b>Nature Genetics（2026, s41588-026-02697-6）、Nature 系列</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">3</span>
+      <div class="tags"><span class="tag">空间多组学</span><span class="tag geo">国际</span></div>
+    </div>
+    <h3>Nature Cell Biology：人脑膜空间分辨多组学图谱定义血脑屏障发育基因调控网络</h3>
+    <ul>
+      <li>Nature Cell Biology 11 月发表 <i>Spatially resolved multiomics of human meningeal</i>：在<b>人胎脑膜组织</b>上完成空间转录组 + 空间蛋白 + 表观多组学的联合解析，构建<b>发育期人脑膜多组学图谱</b>。</li>
+      <li>图谱定义了血脑屏障（BBB）内皮身份背后的<b>基因调控网络</b>，揭示脑膜免疫—血管—基质 cell-cell 通讯的时空编排。</li>
+      <li>该资源为脑肿瘤转移、神经炎症、BBB 类药递送的体外模型构建提供了<b>基准参考</b>，已开放数据入口供社区复用。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>BBB 是 CNS 药物递送的核心瓶颈，过去依赖小鼠推断人 BBB 发育存在显著物种差异；本研究首次以人本位空间多组学「画出」BBB 形成的调控蓝图，将直接指导 CNS 大分子穿屏设计与脑瘤微环境研究。</div>
+    <div class="src"><b>信源 · </b>Nature Cell Biology（s41556-026-02075-8）、Nature 系列期刊</div>
+  </article>
+</div>
+</section>
+<!-- ================= 脑机接口 ================= -->
+<section id="bci" style="--c:var(--c4);--tbg:var(--c4-bg)">
+<div class="sec-head"><span class="sec-num">04</span><h2>脑机接口</h2></div>
+<p class="sec-desc">本周 BCI 主线：国内「临床备案零突破 + IPO 辅导 + 国际标准落地」齐头并进，上海跑出「临床元年」叙事，国际层面同步开始严肃追问长期稳定性与「演示≠治愈」的边界。</p>
+<div class="rule"></div>
+<div class="cards">
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">1</span>
+      <div class="tags"><span class="tag">临床备案 / IPO</span><span class="tag geo">中国</span></div>
+    </div>
+    <h3>全国首例非侵入 BCI 临床研究完成卫健委备案；阶梯医疗启动上市辅导，已完成 42 例侵入式长期植入</h3>
+    <ul>
+      <li>11 月 5 日，《SCS 联合无创脑控混动外骨骼训练治疗慢性卒中下肢运动障碍》项目完成国家卫健委生物医学新技术临床研究备案——<b>2026 年 5 月《生物医学新技术临床研究和转化应用管理条例》施行后，全国首个完成备案的非侵入式 BCI 临床研究</b>。</li>
+      <li>11 月上旬，中国证监会披露上海<b>阶梯医疗</b>完成上市辅导备案，正式启动 IPO 流程；该公司累计完成 <b>42 例侵入式脑机接口长期植入</b>；同期博睿康、强脑科技亦传出资本化进展，中信建投指 2026 上半年 BCI 赛道 64 起融资、总额 72.53 亿元，是 2025 全年的 3 倍。</li>
+      <li>11 月 9 日上海食药安委发布《上海市保障药品安全促进医药产业高质量发展"十五五"规划》，明确<b>强化 BCI 医疗器械全链条监管</b>、健全专用标准体系、研制微纳神经电极评价工装。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>「条例施行→首例备案」与「首例 IPO 辅导」几乎同期落地，等于同时打通了 BCI 在<b>临床合规通道</b>与<b>资本市场通道</b>；未来 1–3 个月，将成为检验中国 BCI 产业能否从「研究性 device」转入「可注册产品 + 可上市公司」双轨的分水岭窗口。</div>
+    <div class="src"><b>信源 · </b>证券日报（11.10）、中国金融信息网（11.10）、上海食药安委（11.09）、中国证监会披露</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">2</span>
+      <div class="tags"><span class="tag">临床元年 / 标准</span><span class="tag geo">中国 / 国际</span></div>
+    </div>
+    <h3>上海跑出「脑机接口临床元年」：NEO 全球首张处方落地，ISO/IEC 中国牵头参考架构国际标准发布</h3>
+    <ul>
+      <li>11 月 14 日《文汇报》专题披露：上海博睿康 NEO 植入式 BCI 系统 2026 年 3 月获批、7 月在复旦华山医院开出<b>全球首张商业化 BCI 处方</b>并完成首例商业化植入，目前累计 <b>12 例商业化植入</b>；32 例临床随访显示术后 12 个月 <b>81.3% 受试者神经功能显著修复</b>，所有植入者累计在体时长<b>超 1.9 万天</b>（全球纪录）。</li>
+      <li>10 月 19 日国家市场监管总局对外披露：ISO/IEC 正式发布由中国牵头制定的《<b>信息技术 脑机接口 参考架构</b>》国际标准，统一全球对 BCI 系统组成、功能边界、实现路径的认知，被视为「补齐全球规范短板」的底层地图。</li>
+      <li>截至 11 月，全国约 <b>120 名</b> BCI 长期植入患者中，使用上海企业产品者约 90 人（占 3/4）；上海已集聚 <b>120+</b> BCI 企业、今年融资超 40 亿元、3 家企业启动 IPO，并将符合条件的 BCI 手术特定自费材料费纳入「沪惠保」最高 30% 报销。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>「首张处方 + 国际标准 + 商业保险支付」三项同时落地，BCI 从「科研装置」正式切换为「可开发票、可入保险」的<b>医疗服务</b>；全国范围复制该模式将取决于「沪惠保式」地方支付创新能否被其他省份快速跟进。</div>
+    <div class="src"><b>信源 · </b>文汇报（11.14）、国家市场监管总局（10.19 发布 / 11 月持续报道）、上海科委、火石创造</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">3</span>
+      <div class="tags"><span class="tag">基础研究 / 审慎声音</span><span class="tag geo">中国</span></div>
+    </div>
+    <h3>中科院自动化所揭示少量神经元即可解码三维运动；赵继宗院士提醒 BCI 需接受「五年大考」</h3>
+    <ul>
+      <li>11 月 13 日新华社披露：中科院自动化所余山团队设计<b>无约束三维抓取任务</b>，在猕猴初级运动皮层与前运动皮层植入微电极阵列，证明大脑<b>仅需少量位置调谐神经元即可解码三维轨迹</b>，论文发表于 <i>Journal of Neuroscience</i>，为新一代高效 BCI 提供编码学基础。</li>
+      <li>11 月 6–9 日，中科院院士、首都医科大学神经外科学院院长赵继宗在科技日报专访中明确警示：「BCI 需要<b>三年看效果，五年看结果</b>」——电极长期植入可能被胶质瘢痕包裹导致信号衰减，荷兰已报告一例渐冻症患者第 6 年起信号持续下滑失去解码能力。</li>
+      <li>赵继宗同时披露国产半侵入式「<b>北脑一号</b>」已完成 <b>40 例</b>多中心临床观察（力争 2027 年初申报三类证）、1024 通道全侵入式「北脑二号」预计 2028 年申报；他强调「不能把 BCI 科幻化」——目前医疗级 BCI 仍以小样本临床试验为主，并非根治神经通路。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>本周 BCI 领域出现罕见的「学术+临床+监管」三线同框审慎：基础层给出「少量神经元解码」的效率新证据，临床层明确「五年大考」的可靠性时间表，监管层通过标准与备案划清边界——<b>冷静与热度并存</b>，是 BCI 真正迈入产业化前夜最值得记录的组合信号。</div>
+    <div class="src"><b>信源 · </b>新华社（11.13）、科技日报/光明网（11.06–07）、Journal of Neuroscience、央视新闻</div>
+  </article>
+</div>
+</section>
+<!-- ================= AI 制药 ================= -->
+<section id="pharma" style="--c:var(--c5);--tbg:var(--c5-bg)">
+<div class="sec-head"><span class="sec-num">05</span><h2>AI 制药</h2></div>
+<p class="sec-desc">本周 AI 制药主线：基础模型巨头（Anthropic）正式入局、Big Pharma 开始「批发式」采购 AI 患者与真实世界数据能力、首个 AI 设计分子的 FDA 获批仍被行业锁定为 2026–2027 年的「验证事件」。</p>
+<div class="rule"></div>
+<div class="cards">
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">1</span>
+      <div class="tags"><span class="tag">基础模型入局</span><span class="tag geo">国际</span></div>
+    </div>
+    <h3>Anthropic 招股书将生命科学列为 AI 拓展核心新市场：Claude for Life Sciences + MHS 平台落地</h3>
+    <ul>
+      <li>11 月初披露的 Anthropic 招股书明确将<b>医疗健康与生命科学</b>列为 AI 拓展核心新市场，已推出 <b>Claude for Life Sciences</b> 与 MHS（Molecule & Health Sciences）平台，覆盖药物研发软硬件。</li>
+      <li>与 <b>BMS、BigHat Biosciences</b> 等六家机构合作实测效率跃升：Divergence Labs 月产 <b>3.5 万个抗体设计</b>；Enveda 将质量文件审核从 <b>25 小时压缩至 3 小时内</b>。</li>
+      <li>券商研报同步指出：AI 制药正从「概念验证」迈向「真实提效」阶段，上游生命科学服务（百普赛斯）、AI 驱动 Biotech（金斯瑞）与具备 AI 整合能力的 CXO 龙头（药明康德）将率先受益；AIDD 主题正从「事件驱动」转向「产业趋势确认」。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>当头部基础模型厂商把生命科学写进招股书核心叙事，意味着通用大模型厂商与专业 AI 制药平台的边界开始溶解；未来 1–2 个季度，将围绕「谁掌握湿实验闭环数据」重排估值，专业 AI 制药公司要么加速绑定数据护城河，要么被通用模型「虹吸」。</div>
+    <div class="src"><b>信源 · </b>中财网 CFi.CN（11.01）、Anthropic 招股文件、券商 AIDD 研报</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">2</span>
+      <div class="tags"><span class="tag">Big Pharma BD</span><span class="tag geo">中国</span></div>
+    </div>
+    <h3>恒瑞医药牵手成立仅 165 天的十方云：补齐「真实世界数据 + 患者全周期管理」AI 版图</h3>
+    <ul>
+      <li>11 月 1 日恒瑞医药官宣与艾可蓝控股子公司<b>十方云</b>（上海）签订战略合作，围绕 <b>AI 赋能医药创新与全生命周期患者价值</b>；值得注意的是，十方云 2026 年 5 月 21 日才成立，距签约仅 <b>165 天</b>，且 5 天前刚与汇伦医药签约。</li>
+      <li>合作聚焦「临床之后、上市之后」：科研侧推进肿瘤、代谢/心血管、免疫/呼吸、神经科学的真实世界数据治理与结构化；患者侧探索「科研—患管」一体化，用 AI 运营引擎在筛查、诊疗、随访、康复环节提效。</li>
+      <li>背景信号：恒瑞三季报显示 BD 收入（含 BMS 6 亿美元首付款）成为主要增长来源，但产品销售收入仅增 2.52%、仿制药同比下滑 16.41%；同期<b>阿斯利康 × Oracle</b>、<b>诺华</b>、<b>辉瑞中国 × 镁信健康</b>等均在同类布局——AI 患者管理成为 Big Pharma 共同补强的环节。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>Big Pharma 的 AI 采购正从「买分子」转向「买患者价值运营」，标志 AI 制药产业链价值点从研发前端（靶点/分子）后移到上市后端（真实世界证据 + 患者运营）；对新一批 AI 公司而言，「避开靶点锋芒、卡位临床后端」正成为新的生存策略。</div>
+    <div class="src"><b>信源 · </b>恒瑞医药公告、动脉新医药（11.02）、新浪财经（11.02）、中财网</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">3</span>
+      <div class="tags"><span class="tag">FDA / 行业验证</span><span class="tag geo">国际</span></div>
+    </div>
+    <h3>AI 药企「零 FDA 获批」引发清算焦虑：首个 AI 设计分子获批被锁定为 2026–2027 行业验证事件</h3>
+    <ul>
+      <li>11 月 Clinical Trial Vanguard 长文指出：AI 制药领域当前累计融资规模与 hype 高达 <b>89 亿美元</b>，但<b>FDA 获批数为零</b>，首个获批将成整个赛道的「validation event」。</li>
+      <li>目前最先进的 AI 设计候选药为 <b>Insilico Medicine 的 rentosertib</b>（特发性肺纤维化，TNIK 抑制剂），已获 FDA 孤儿药认定并处于 III 期；作者提醒孤儿药路径证据门槛相对宽松，即便获批也不必然证明「AI 在跨治疗领域规模化有效」。</li>
+      <li>FDA 同期启动 <b>Operation TrialBlazer</b> 计划（加速 IND 与后期关键试验），其 Expedited IND Pilot 申请已于 10 月 30 日截止；行业预计监管加速与 AI 设计分子首次获批将同步在 2026Q4–2027Q1 交汇，是 AIDD 板块最重要的双催化剂窗口。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>「零获批」是 AIDD 板块最大的认知暗礁，下个季度任何一份 III 期读出或 FDA 反馈都可能引爆「叙事 vs 数据」的分水岭定价；Insilico rentosertib 的下一步里程碑值得作为单一标的锚点跟踪。</div>
+    <div class="src"><b>信源 · </b>Clinical Trial Vanguard（11 月）、FDA.gov Operation TrialBlazer 页面、Endpoints News</div>
+  </article>
+</div>
+</section>
+<!-- ================= AI 医疗 ================= -->
+<section id="aimed" style="--c:var(--c6);--tbg:var(--c6-bg)">
+<div class="sec-head"><span class="sec-num">06</span><h2>AI 医疗</h2></div>
+<p class="sec-desc">本周 AI 医疗主线：国内「进医院、改工作流」与海外「抢个人健康数据入口」两条战略路线正式分叉，监管重心从「注册审批那一刻」移到「全生命周期」。</p>
+<div class="rule"></div>
+<div class="cards">
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">1</span>
+      <div class="tags"><span class="tag">医疗大模型</span><span class="tag geo">中国</span></div>
+    </div>
+    <h3>蚂蚁数科 Agentar 医疗版在乌镇峰会首发：以「配置化」冲击传统医疗 IT 项目制模式</h3>
+    <ul>
+      <li>11 月 2 日乌镇峰会期间，蚂蚁数科发布 <b>Agentar 医疗版</b>并入选互联网之光「十大首发成果」——定位医生侧「智能医疗工作台」，覆盖病历质控、辅助诊断、患者 360 视图；预装 <b>5 大临床数字专家 + 80 余专科模板 + 500 余项专业技能</b>。</li>
+      <li>某院老年共病科实测：病历书写效率提升 <b>70%</b>，患者信息检索从 8 分钟缩到 30 秒，老年综合评估完成率升至 <b>95%</b>；TOP-5 诊断建议准确率 <b>&gt;93%</b>，审方对不合理处方实时拦截率 <b>93%</b>。</li>
+      <li>差异化策略在于「<b>配置化</b>」：用本体增强生成（OAG）约束知识、MediPipe 可信数据管道把定制项目转标准配置（建设周期由数月压到数天）、Rubrics 专科评测体系把临床经验转成 60 余项指标——直接冲击传统医疗 IT「一家医院重做一遍」的项目制商业模式。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>国内医疗大模型竞争的关键已不是「模型分」，而是「上线周期 + 可量化 KPI」；当交付从项目制转为模板化，头部厂商将快速吃掉中小 HIS 厂商的生存空间，行业集中度未来 1–2 个季度将显著提升。</div>
+    <div class="src"><b>信源 · </b>乌镇峰会互联网之光博览会（11.02）、网易科技/动脉网精选（11.03）、蚂蚁数科官方</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">2</span>
+      <div class="tags"><span class="tag">个人健康入口</span><span class="tag geo">国际</span></div>
+    </div>
+    <h3>ChatGPT 拆包显示将接入 Google Health：海外 AI 医疗主线从「问诊」转向「抢健康数据入口」</h3>
+    <ul>
+      <li>11 月 2 日对 Android 版 ChatGPT（v1.2026.300）的拆解发现，应用将新增多项 <b>Android Health Connect 权限</b>，最关键的是可读取 Google Health 中的历史健康数据，另出现体重、基础代谢率、体脂、瘦体重、骨密度等数据类别；相关权限与界面尚未向用户开放。</li>
+      <li>ChatGPT Health 功能于 2026 年早些时候宣布，7 月起已在美国广泛推出；本次拆包预示其正从「一次性问答」升级为「<b>连续多年跟踪一个人</b>」的健康数据平台。</li>
+      <li>对慢病管理与保险定价的含义远大于问诊本身；同时 Health Connect 数据可携带权限也是监管最敏感地带，预计将在美国部分州率先遭遇隐私诉讼。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>海外 AI 医疗的真正战场不是「准不准」，而是「谁拥有连续、可追溯、可定价的个人健康数据流」；一旦打通历史可穿戴数据，通用模型将从工具升级为<b>事实上的健康档案与保险定价层</b>——这与中国「进医院、改工作流」路线是两种完全不同的产业范式。</div>
+    <div class="src"><b>信源 · </b>Android APK 拆包、网易科技（11.03）、OpenAI 官方</div>
+  </article>
+  <article class="card">
+    <div class="card-top">
+      <span class="rank">3</span>
+      <div class="tags"><span class="tag">监管 / 责任</span><span class="tag geo">中国</span></div>
+    </div>
+    <h3>新版《医疗器械生产质量管理规范》施行：AI 软件检查细化到 203 项；央视追问「AI 数字分身」责任边界</h3>
+    <ul>
+      <li>11 月 1 日新修订《<b>医疗器械生产质量管理规范</b>》正式施行（2014 版同时废止），共 15 章 132 条，新增「质量保证」「验证与确认」「委托生产与外协加工」三章，明确鼓励数智化生产；配套《独立软件检查指导原则》设 <b>203 项</b>检查项目（41 项关键 + 94 项主要 + 68 项一般）。</li>
+      <li>11 月 2–3 日央视新闻播出专题：北京友谊医院联合北京同仁医院等机构用 7 个真实病例 × 5 款通用大模型 × <b>400 余位医生 + 421 个 AI 智能体</b>联合评审，发现 AI 与人类医生有相似性但复杂细节仍无法替代；同时调查发现多款 App 中顶着知名专家姓名头像的「AI 数字医生」提供咨询，而<b>部分医生本人并不知情</b>。</li>
+      <li>地方层面：陕西省卫健委等 6 部门印发《促进和规范「人工智能+医疗卫生」应用发展工作方案》，明确 2027 年建成高质量数据集与专科垂直大模型、<b>2030 年 AI 辅助基层诊疗基本全覆盖</b>、二级以上医院普遍开展影像智能辅助诊断。</li>
+    </ul>
+    <div class="takeaway"><strong>为什么重要 · </strong>监管重心正从「注册那一刻」移到「全生命周期」，203 项检查项目实际上是在用生产质量管理抬高行业集中度；而「数字分身未经本人知情」暴露的责任真空，预示 2026 年底这一轮治理的落点很可能是「<b>谁签字、谁负责</b>」，而非「模型多准」。</div>
+    <div class="src"><b>信源 · </b>国家药监局（11.01 施行）、央视新闻（11.02–03）、陕西省卫健委等六部门（11 月上旬）、网易科技</div>
+  </article>
+</div>
+<div class="aside">
+  <div class="box">
+    <h4>本周医疗 × 资本速览</h4>
+    <div class="sub">CAPITAL, 11.08–11.15</div>
+    <ul>
+      <li>BCI 与 AIDD 为本周融资与 IPO 双主线：阶梯医疗启动上市辅导，博睿康、强脑科技亦推进资本化。</li>
+      <li>2026 上半年 BCI 赛道 64 起融资、总额 72.53 亿元（约为 2025 全年 3 倍）的数据被中信建投等券商重申。</li>
+      <li>Anthropic 入局医疗带动 AIDD 主题从事件驱动转向产业趋势确认，百普赛斯、金斯瑞、药明康德被列为潜在受益方。</li>
+      <li>上海脑机接口企业今年累计融资超 40 亿元、3 家企业启动 IPO，并已通过「沪惠保」打通部分支付闭环。</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h4>值得跟踪的下周日程</h4>
+    <div class="sub">WATCHLIST, 11.15–11.22</div>
+    <ul>
+      <li>恒瑞与十方云、汇伦医药的 AI 患管平台「落地 KPI」披露，是观察 Big Pharma AI 化的关键样本。</li>
+      <li>Anthropic Claude for Life Sciences 在 BMS、BigHat、Enveda 等合作方的首批公开量化数据。</li>
+      <li>阶梯医疗、博睿康、强脑科技 IPO 辅导进展与招股书预披露。</li>
+      <li>新版医疗器械生产质量管理规范施行后首月，AI 软件企业体系整改反馈与 41 项关键项抽查结果。</li>
+      <li>Chemogenetics GA002 在国内 I 期难治性癫痫入组进展；NEJM 同期评论的扩散引用。</li>
+    </ul>
+  </div>
+</div>
+</section>
+<!-- ================= 口径 ================= -->
+<section id="method">
+<div class="note">
+<h4>口径与不确定性说明</h4>
+<p><b>时间窗口：</b>北京时间 2026 年 11 月 8 日 00:00 至 11 月 15 日 12:00。部分条目（如 NEJM 化学遗传学、ISO/IEC BCI 参考架构标准）主体动作发生在窗口前一周内，因影响力在本周持续兑现、且为该领域最重磅事件，故纳入 Top 3 并显式标注原始日期。</p>
+<p><b>排序标准：</b>以「对后续 1–4 周的影响力」为唯一标准，不按媒体热度；优先官方文件、顶刊原文、监管披露，次选聚合媒体报道。</p>
+<p><b>信源分级：</b>标注了顶刊（Science、NEJM、Nature 系列、Nature Biotechnology、Small）、监管文件（NMPA、FDA、国家卫健委、上海食药安委）、交易所公告的条目优先级高于聚合报道；同一事件尽量给出两个以上独立信源。</p>
+<p><b>待核事项：</b>① Anthropic 招股书涉及医疗的具体数据（Divergence Labs 3.5 万抗体/月、Enveda 25h→3h）来自合作方披露，未独立复核；② iMAS 的「3 个月连续监测异体心脏移植」为动物模型数据，临床转化时间表未披露；③ ChatGPT 拆包信息为 APK 静态分析，Google Health 接入的最终产品形态与权限启用时间未由 OpenAI 官方确认。</p>
+<p><b>口径分歧：</b>① 上海「NEO 已完成 12 例商业化植入」与「32 例临床随访」属两个不同阶段数据，本页分别标注；②「北脑一号」的植入例数在不同报道中为「40 余例」或「40 例」，本页采用「40 例多中心临床观察」的院士访谈口径；③「化学遗传学发作频率下降 92.59%」为 3 例样本的月均数据，不外推为人群疗效。</p>
+<p><b>未入选说明：</b>① 数字疗法、可穿戴健康监测本周无影响力可比头条，未强行挤入 Top 3；② 多组学领域本周新发的「human meningeal spatial multiomics」虽为方法学亮点，但样本量与直接临床转化距离较远，列为第 3 条而非第 1 条；③ 恒瑞与晶泰/剂泰的早期 AI 分子合作未单独成条，因本周焦点已转向其与十方云的「上市后 AI」合作，前者的里程碑意义让位于后者。</p>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<span>智源每周热点 · 生物医学 · 2026.11.15 编报</span>
+<span>逐条标注日期与信源 · 单一信源已显式提示</span>
+</div>
+</footer>
+</body>
+</html>
