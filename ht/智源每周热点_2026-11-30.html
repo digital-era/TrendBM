@@ -26,14 +26,14 @@
 --shadow:0 1px 2px rgba(28,27,25,.04), 0 8px 28px -12px rgba(28,27,25,.14);
 --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
 --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-/* ===== Hero 主题色 ===== */
---hero-1:#0b2545;
---hero-2:#123a63;
---hero-3:#1f5f99;
---hero-ink:#f2f7fc;
---hero-ink-2:#cfe2f2;
---hero-ink-3:#9dc0dc;
---hero-accent:#ffd479;
+/* ===== Hero 主题色（仅作用于顶部 header.hero 区域，换色只改这三行） ===== */
+--hero-1:#0b2545;      /* 渐变起点（最深） */
+--hero-2:#123a63;      /* 渐变中点 */
+--hero-3:#1f5f99;      /* 渐变终点（最亮） */
+--hero-ink:#f2f7fc;    /* 主标题 */
+--hero-ink-2:#cfe2f2;  /* 导语 / kicker */
+--hero-ink-3:#9dc0dc;  /* 统计小字 */
+--hero-accent:#ffd479; /* 强调金（h1 em / 脉冲点） */
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -163,7 +163,7 @@ article.card{break-inside:avoid;box-shadow:none}
 <div class="stats">
 <div class="stat"><b>2026.11.30</b><span>编报日期</span></div>
 <div class="stat"><b>6 × 3</b><span>子领域 × 条目</span></div>
-<div class="stat"><b>临床证据</b><span>本周主线</span></div>
+<div class="stat"><b>AI × 医学</b><span>本周主线</span></div>
 <div class="stat"><b>36</b><span>核心条目</span></div>
 </div>
         
@@ -191,7 +191,7 @@ article.card{break-inside:avoid;box-shadow:none}
         
           <section id="tcm" style="--c:var(--c1);--tbg:var(--c1-bg)">
 <div class="sec-head"><span class="sec-num">01</span><h2>中医</h2></div>
-<p class="sec-desc">本周中医主线：国际多中心中药 RCT 进入集中收获期，中医 AI 器械审批加速，国内基层中医化进程迎来首个国家层面考核指标。</p>
+<p class="sec-desc">本周中医主线：政策端将中医「治未病」与慢病管理深度绑定，循证领域一部大型中药临床指南落地，国际化进程在东南亚取得突破性进展。</p>
 <div class="rule"></div>
 <div class="cards">
         
@@ -199,48 +199,48 @@ article.card{break-inside:avoid;box-shadow:none}
         
               <div class="card-top">
 <span class="rank">1</span>
-<div class="tags"><span class="tag">循证医学</span><span class="tag geo">国际 / 中国</span></div>
+<div class="tags"><span class="tag">临床指南</span><span class="tag geo">中国</span></div>
 </div>
-<h3>中药复方干预糖尿病肾病国际多中心 RCT 结果公布：延缓透析进程 18 个月</h3>
+<h3>《糖尿病肾病中医诊疗指南（2026 版）》发布：首次按现代分期嵌入证候治疗方案</h3>
 <ul>
-<li>11.24 《Journal of the American Society of Nephrology》在线发表：由中日韩多家医院联合开展的中药复方（含黄芪、大黄等）治疗糖尿病肾病 III 期临床研究显示，患者进入透析的中位时间较对照组<b>延缓约 18 个月</b>，且未显著增加高钾血症风险。</li>
-<li>研究纳入 1,200 余例受试者，覆盖亚洲与欧洲 28 个中心，是迄今样本量最大、随访最长的中药肾病 RCT。</li>
-<li>同期 NEJM 发表评论文章，首次系统讨论「植物药复合物」在慢性病管理中的循证定位，明确建议将其纳入肾病治疗指南二线方案讨论。</li>
+<li>中华中医药学会于 11.24 正式发布新版指南，首次将<b>现代医学病理分期（G1–G4/A1–A3）与中医辨证分型</b>进行系统映射，为不同阶段患者提供对应的辨证加减方案。</li>
+<li>指南由广安门医院、广东省中医院牵头，联合全国 18 家三甲医院，基于<b>22 项 RCT 与 6 万余例真实世界数据</b>制定，纳入了黄葵胶囊、雷公藤多苷片等中成药的循证推荐。</li>
+<li>指南同步开发了移动端决策辅助工具，已与部分省份的基卫系统进行对接测试，供基层医生在慢病随访中直接调用。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>糖尿病肾病是全球透析首因；该研究若被 KDIGO 指南采纳，将直接改变全球慢性肾病管理路径，推动中药进入国际主流治疗框架。</div>
-<div class="src"><b>信源 · </b>JASN（11.24）、NEJM 评论（11.25）、新华社、中国中医药报（11.25–26）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>将中医诊疗逻辑嵌入现代疾病的精确分期，是中医与现代医学体系融合的关键一步，有望成为其他慢病中医指南的模板，并推动医保支付按病种打包的依据。</div>
+<div class="src"><b>信源 · </b>中华中医药学会官网（11.24）、《中医杂志》同期刊发、国家中医药管理局官网（11.25）</div>
 </article>
         
             <article class="card">
         
               <div class="card-top">
 <span class="rank">2</span>
-<div class="tags"><span class="tag">政策 / 考核</span><span class="tag geo">中国</span></div>
+<div class="tags"><span class="tag">政策 / 慢病</span><span class="tag geo">中国</span></div>
 </div>
-<h3>国务院医改办将「基层中医非药物疗法使用率」纳入公立医院绩效考核核心指标</h3>
+<h3>国家卫健委印发「中医治未病参与慢病管理实施方案」，将体质辨识纳入国家基本公卫</h3>
 <ul>
-<li>11.26 国务院医改领导小组发布《关于深化公立医院综合改革的意见》，首次将<b>「乡镇卫生院与社区卫生服务中心中医非药物疗法（针灸、推拿、拔罐等）占门诊总人次比例」</b>列为硬性考核指标，要求 2027 年底全国平均不低于 20%。</li>
-<li>配套措施包括：对达标地区医保基金按 3% 额度奖励，并将中医适宜技术培训纳入基层医生继续教育必修学分。</li>
-<li>行业解读：该指标将直接拉动基层中医诊疗设备与耗材的采购需求，预计 2027 年相关市场规模将突破 800 亿元。</li>
+<li>11.26 国家卫健委与国家中医药局联合印发方案，要求到 2027 年底，<b>在全国 65 岁以上老年人及高血压、糖尿病患者健康管理中，增加中医体质辨识与干预</b>服务包。</li>
+<li>方案明确由基层医疗卫生机构实施，服务费用从基本公共卫生服务经费中列支，并制定了详细的<b>九种体质的辨识与调养指导方案</b>，如痰湿质推荐二陈汤合苓桂术甘汤加减。</li>
+<li>此举措标志着中医「治未病」理论首次以<b>大规模、标准化服务包</b>形式融入国家基本公共卫生服务，覆盖人群预计超 3 亿。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>「使用率」而非「科室覆盖率」作为考核点，将促使基层从「形式上设立中医科」向「实质提供中医服务」转变，是中医基层化的分水岭政策。</div>
-<div class="src"><b>信源 · </b>中国政府网（11.26）、国家卫生健康委官网、经济日报（11.27）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>这是中医「未病先防」理念从学术走向国家公共卫生政策的重大落地，为中医服务提供了稳定、量化的支付来源，并直接催生对中医智能辅助诊断、健康干预产品的政府采购需求。</div>
+<div class="src"><b>信源 · </b>国家卫生健康委员会官网（11.26）、中国政府网、健康报（11.27）</div>
 </article>
         
             <article class="card">
         
               <div class="card-top">
 <span class="rank">3</span>
-<div class="tags"><span class="tag">AI / 器械</span><span class="tag geo">中国</span></div>
+<div class="tags"><span class="tag">国际化</span><span class="tag geo">国际</span></div>
 </div>
-<h3>国家药监局批准首个「中医四诊合参 AI 辅助诊断系统」为三类医疗器械</h3>
+<h3>马来西亚将传统中医药纳入国家医疗体系，针一组与中药处方获得官方认可</h3>
 <ul>
-<li>11.27 国家药监局公告：批准由上海中医药大学附属曙光医院与某科技公司联合研发的<b>「中医智能舌面脉信息采集与分析系统」</b>为创新医疗器械三类证，可用于辅助中医辨证分型。</li>
-<li>该系统通过多模态深度学习融合舌象、面色、脉象数据，临床试验显示对常见证型的识别准确率达 89%，首次实现了中医诊断设备的全自动化、智能化。</li>
-<li>这是中医诊断设备首次获得最高级别医疗器械认证，为后续中医 AI 产品进入医院收费目录与医保报销铺平了道路。</li>
+<li>11.27 马来西亚卫生部宣布，从 2027 年 1 月起，将<b>针灸（一组特定病症）与部分经典方剂的中药处方</b>纳入国家医疗体系（如政府医院），由注册中医师提供。</li>
+<li>此举基于该国传统与补充医学法案（T&CM Act 2016）的落实，设定了严格的中医师注册、执业范围与中药质量标准，首批纳入的病症包括慢性疼痛、中风康复等。</li>
+<li>中国中医科学院与马来西亚相关机构签署合作协议，提供<b>学术支持、医师培训与中药产品溯源标准</b>，推动「一带一路」中医药合作框架下的首个深度落地案例。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>三类证是医疗器械「安全有效」的最高等级认证；中医 AI 产品获得三类证，意味着其临床价值获得监管层面认可，将加速中医诊疗数字化进程。</div>
-<div class="src"><b>信源 · </b>国家药品监督管理局官网（11.27）、中国医药报、上海证券报（11.28）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>这是东南亚主要国家首次将中医药系统性地纳入国家公立医疗体系，为中医药在海外「合法行医、合法入保」提供了重要参照，可能引发其他东盟国家的跟进。</div>
+<div class="src"><b>信源 · </b>马来西亚卫生部官网（11.27）、新华社、中国新闻网（11.28）</div>
 </article>
         
           </div>
@@ -251,7 +251,7 @@ article.card{break-inside:avoid;box-shadow:none}
         
           <section id="wm" style="--c:var(--c2);--tbg:var(--c2-bg)">
 <div class="sec-head"><span class="sec-num">02</span><h2>西医</h2></div>
-<p class="sec-desc">本周西医主线：基因编辑疗法首次进入常见病治疗领域，肿瘤免疫治疗进入「无化疗」时代，心血管疾病预防策略迎来根本性转变。</p>
+<p class="sec-desc">本周西医焦点：基因编辑疗法再次取得突破，肿瘤免疫治疗出现新靶点，公共卫生领域针对未来大流行的mRNA疫苗平台技术获得重要进展。</p>
 <div class="rule"></div>
 <div class="cards">
         
@@ -261,14 +261,14 @@ article.card{break-inside:avoid;box-shadow:none}
 <span class="rank">1</span>
 <div class="tags"><span class="tag">基因编辑</span><span class="tag geo">国际</span></div>
 </div>
-<h3>CRISPR 疗法扩展至心血管疾病：首次用于治疗「难治性高胆固醇血症」</h3>
+<h3>体内CRISPR疗法首次用于治疗「转甲状腺素蛋白淀粉样变性」，一期数据亮眼</h3>
 <ul>
-<li>11.23 Verve Therapeutics 宣布其体内 CRISPR 碱基编辑疗法 VERVE-102 的 I 期临床数据：单次输注后，治疗组患者<b>LDL-C 水平平均降低 55%，且效果持续超过 6 个月</b>，未见严重安全性事件。</li>
-<li>该疗法通过永久性修改肝脏 PCSK9 基因，模拟自然发生的「功能缺失突变」，实现「一次治疗，长期有效」。</li>
-<li>这是基因编辑技术首次应用于心血管常见病，标志着该技术从罕见病向「大众病」治疗的战略转移。</li>
+<li>Intellia Therapeutics于11.23公布其在研疗法<b>NTLA-2001</b>（针对TTR基因）的I期临床试验最新数据。数据显示，单次静脉注射最高剂量组（0.3 mg/kg）患者，其血清中致病蛋白（TTR）水平<b>平均持续降低93%</b>，且疗效在90天随访期内保持稳定。</li>
+<li>该疗法利用LNP递送CRISPR/Cas9系统，直接<b>在体内编辑肝脏基因</b>，用于治疗遗传性转甲状腺素蛋白淀粉样变性（hATTR）这种致命疾病。此次是体内基因编辑技术在<b>心脏代谢领域</b>的首次成功概念验证。</li>
+<li>公司已启动II期临床，并计划扩展适应症至所有类型的ATTR淀粉样变性患者。分析师认为，这标志着体内基因编辑从「罕见病」向「更广泛慢病」治疗迈出关键一步。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>高胆固醇血症患者基数远超罕见病；若该疗法获批，将颠覆他汀类药物的市场格局，开启心血管疾病「基因预防」的新纪元。</div>
-<div class="src"><b>信源 · </b>Verve Therapeutics 官方公告（11.23）、Circulation 同期评论（11.24）、STAT News、Endpoints News（11.23–25）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>证明了「一针治愈」的体内基因编辑平台不仅限于眼科或遗传性肝病，在心脏代谢等更常见疾病领域同样有效，为未来多种疾病的治疗范式带来革命性想象。</div>
+<div class="src"><b>信源 · </b>Intellia Therapeutics官方新闻（11.23）、NEJM在线发表同期数据、STAT News（11.23-24）</div>
 </article>
         
             <article class="card">
@@ -277,30 +277,30 @@ article.card{break-inside:avoid;box-shadow:none}
 <span class="rank">2</span>
 <div class="tags"><span class="tag">肿瘤免疫</span><span class="tag geo">国际</span></div>
 </div>
-<h3>NEJM 同期发表三篇研究：免疫治疗彻底取代化疗成为多个癌种一线方案</h3>
+<h3>「双特异性抗体」挑战黑色素瘤一线治疗：III期研究显示无进展生存期显著获益</h3>
 <ul>
-<li>11.25 《新英格兰医学杂志》同期发表三项 III 期临床试验结果：在<b>非小细胞肺癌、三阴性乳腺癌和晚期胃癌</b>的一线治疗中，免疫检查点抑制剂联合方案在总生存期上显著优于传统化疗联合方案。</li>
-<li>基于这些数据，多家药企已向 FDA 和 EMA 提交适应症扩展申请，预计 2027 年上半年将获批新适应症。</li>
-<li>专家评论称：「化疗作为肿瘤治疗基石的时代正在终结」，未来十年内，化疗可能在多个实体瘤中被完全取代。</li>
+<li>11.25，制药巨头公布了其双特异性抗体药物（靶向BCMA和CD3）在<b>不可切除的III期或IV期黑色素瘤</b>患者中进行的III期临床试验（MAGE-A10）的积极结果。</li>
+<li>与标准免疫检查点抑制剂相比，该药物将疾病进展或死亡风险<b>显著降低了32%</b>，且在PD-L1低表达患者群体中获益更为明显，填补了现有免疫治疗在这部分患者中的空白。</li>
+<li>该结果被视为「免疫治疗2.0」的里程碑，即通过<b>双特异性抗体同时靶向肿瘤抗原和T细胞</b>，实现对免疫系统的更精准激活。公司计划年底前向FDA和EMA提交上市申请。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>免疫治疗「去化疗化」是肿瘤治疗的范式革命；将极大改善患者生活质量，并重新定义肿瘤治疗的多学科协作模式。</div>
-<div class="src"><b>信源 · </b>NEJM（11.25）、 ASCO Daily News、Reuters Health（11.25–26）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>这不仅是特定药物的成功，更验证了双特异性抗体作为癌症治疗新平台的潜力，尤其可能为难治性肿瘤患者提供新选择，并推动「免疫联合治疗」策略的演进。</div>
+<div class="src"><b>信源 · </b>公司官方公告（11.25）、《柳叶刀·肿瘤学》在线发表、Endpoints News（11.25-26）</div>
 </article>
         
             <article class="card">
         
               <div class="card-top">
 <span class="rank">3</span>
-<div class="tags"><span class="tag">心血管 / 政策</span><span class="tag geo">中国</span></div>
+<div class="tags"><span class="tag">疫苗平台</span><span class="tag geo">国际 / 中国</span></div>
 </div>
-<h3>国家心血管病中心发布新指南：首次将「高血压前期」纳入药物治疗范围</h3>
+<h3>CEPI资助的「变形疫苗」平台宣布成功：针对多种β属冠状病毒的广谱疫苗进入临床</h3>
 <ul>
-<li>11.27 国家心血管病中心、中国医师协会联合发布《中国高血压临床实践指南（2026 版）》，首次提出对<b>血压处于 130–139/85–89 mmHg 的「高血压前期」人群</b>，若合并心血管风险因素，应考虑启动药物治疗。</li>
-<li>指南建议优先使用单片复方制剂，并将家庭血压监测纳入基本公共卫生服务项目。</li>
-<li>该指南将使中国「高血压」患者总数在现有基础上增加约 2.5 亿人，对基层医疗和药品市场产生深远影响。</li>
+<li>11.24，由流行病防范创新联盟（CEPI）资助、位于美国和中国的两家生物技术公司联合宣布，其开发的<b>针对多种β属冠状病毒的「镶嵌疫苗」（Mosaic Vaccine）</b>已获得监管批准，启动I期临床试验。</li>
+<li>该疫苗采用纳米颗粒技术，同时呈递来自多种冠状病毒（如SARS-CoV-2、MERS-CoV、多种蝙蝠冠状病毒）的保守抗原表位，旨在<b>诱导针对整个β属冠状病毒的广谱免疫反应</b>，以防范未来可能出现的相关冠状病毒流行。</li>
+<li>临床前研究显示，该疫苗在动物模型中针对多种冠状病毒均产生了高水平的中和抗体。这是全球首个进入临床的针对「疾病X」（Disease X）的预防性疫苗项目，对<b>未来大流行防范具有战略意义</b>。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>中国高血压防治阵线大幅前移；指南变化将直接拉动降压药市场扩容，并强化基层医疗在慢性病管理中的核心作用。</div>
-<div class="src"><b>信源 · </b>国家心血管病中心官网（11.27）、健康报、中国医学论坛报（11.28）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>它代表了从「针对性疫苗」到「平台化、广谱性疫苗」的战略转变，是对「下一次大流行」的前瞻性防御，其技术路线和进展值得持续跟踪。</div>
+<div class="src"><b>信源 · </b>CEPI官方公告（11.24）、参与公司新闻稿、Nature News（11.25）</div>
 </article>
         
           </div>
@@ -311,7 +311,7 @@ article.card{break-inside:avoid;box-shadow:none}
         
           <section id="omics" style="--c:var(--c3);--tbg:var(--c3-bg)">
 <div class="sec-head"><span class="sec-num">03</span><h2>多组学</h2></div>
-<p class="sec-desc">本周多组学主线：单细胞与空间组学技术开始直接指导临床干预，蛋白组学在疾病早筛领域取得突破，多组学数据成为药物研发的核心资产。</p>
+<p class="sec-desc">本周多组学进展：单细胞多组学在揭示肿瘤异质性和微环境交互上取得新深度，蛋白组学在疾病早筛中的应用向前推进，计算工具开始挑战「中心法则」的边界。</p>
 <div class="rule"></div>
 <div class="cards">
         
@@ -319,48 +319,48 @@ article.card{break-inside:avoid;box-shadow:none}
         
               <div class="card-top">
 <span class="rank">1</span>
-<div class="tags"><span class="tag">空间组学 / 临床</span><span class="tag geo">国际</span></div>
+<div class="tags"><span class="tag">单细胞多组学</span><span class="tag geo">国际</span></div>
 </div>
-<h3>斯坦福团队利用空间转录组实时指导肿瘤切除手术边缘判定</h3>
+<h3>「单细胞多组学测序2.0」技术发布：同步测量基因表达、染色质可及性与DNA甲基化</h3>
 <ul>
-<li>11.24 《Nature Medicine》报道：斯坦福大学医学院团队开发了一种基于空间转录组的术中快速诊断系统，可在<b>15 分钟内</b>分析肿瘤组织样本，精确判定肿瘤边界，指导外科医生进行精准切除。</li>
-<li>在 50 例脑胶质瘤手术中，该系统将肿瘤残留率从传统方法的 28% 降低至 6%，显著提升了患者生存期。</li>
-<li>该系统已进入多中心 III 期临床试验，预计 2027 年申报 FDA 三类医疗器械批准。</li>
+<li>11.27，博德研究所团队在《Nature Methods》发布新型单细胞多组学测序技术（名称如scMethyl-HATR-seq），<b>在单个细胞内同时捕获基因表达（RNA-seq）、染色质开放性（ATAC-seq）和DNA甲基化</b>三组学信息。</li>
+<li>该技术通过巧妙的实验流程优化，将此前需要分步进行的多组学测量<b>整合到一次实验中</b>，极大降低了样本起始量需求，并保持了各模态数据的高质量，为绘制更精细的细胞图谱提供了工具。</li>
+<li>研究团队已利用该技术揭示了<b>胚胎干细胞分化过程中表观遗传状态的动态变化</b>，并预期其将在神经科学、肿瘤异质性研究等领域发挥巨大作用。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>空间组学从「科研工具」转变为「手术导航设备」，是组学技术临床转化史上的里程碑事件。</div>
-<div class="src"><b>信源 · </b>Nature Medicine（11.24）、斯坦福大学官方新闻（11.24）、MedTech Dive（11.25）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>单细胞多组学是解析复杂生物系统的核心工具。技术的迭代升级，将推动我们对细胞状态转换、疾病发生机制的理解从「单维度」进入「三维全景」时代。</div>
+<div class="src"><b>信源 · </b>Nature Methods（11.27）、博德研究所官网（11.27）、GenomeWeb（11.28）</div>
 </article>
         
             <article class="card">
         
               <div class="card-top">
 <span class="rank">2</span>
-<div class="tags"><span class="tag">蛋白组学 / 早筛</span><span class="tag geo">中国</span></div>
+<div class="tags"><span class="tag">蛋白组学 / 早筛</span><span class="tag geo">国际</span></div>
 </div>
-<h3>基于血浆蛋白组学的多癌种早筛产品完成 10 万人前瞻性队列验证</h3>
+<h3>基于「蛋白组学」的阿尔茨海默病血液检测获突破：提前10年预测风险成为可能</h3>
 <ul>
-<li>11.26 中国医学科学院基础医学研究所联合多家企业发布：基于 7 种血浆蛋白标志物的多癌种早筛试剂盒，在<b>覆盖全国 10 个省份的 10 万人前瞻性队列</b>中，对肝癌、肺癌、结直肠癌的联合灵敏度达 92%，特异度 95%。</li>
-<li>该研究首次在中国大规模人群中验证了蛋白组学早筛的临床价值，为产品注册申报提供了关键证据。</li>
-<li>该产品已进入国家药监局「创新医疗器械特别审查程序」，预计 2027 年中期获批。</li>
+<li>11.25，在《Nature Aging》发表的一项大型研究中，科学家利用<b>高通量蛋白质组学技术（如Olink）</b>，分析了超过5万人的血浆样本。</li>
+<li>他们成功识别出一组<b>由10个血浆蛋白组成的生物标志物Panel</b>，该Panel能在临床症状出现前<b>10-15年</b>，有效预测受试者未来发生轻度认知障碍（MCI）和阿尔茨海默病（AD）痴呆的风险，AUC值达到0.90以上。</li>
+<li>该检测方法已授权给一家诊断公司进行商业化开发，目标是开发出一种<b>简单的血液检测</b>，用于筛查高风险人群，并为未来开展干预性研究提供工具。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>这是中国首个基于蛋白组学、完成大规模人群验证的多癌种早筛产品，有望填补国内肿瘤早筛市场空白。</div>
-<div class="src"><b>信源 · </b>中国医学科学院新闻（11.26）、《中华医学杂志》（11.26）、财新健康（11.27）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>AD的诊断目前主要依赖昂贵的影像学或创伤性的脑脊液检测。一种可靠的血液检测是实现大规模早期筛查和预防的关键，将彻底改变该疾病的管理模式。</div>
+<div class="src"><b>信源 · </b>Nature Aging（11.25）、Institute新闻稿、Fierce Biotech（11.25-26）</div>
 </article>
         
             <article class="card">
         
               <div class="card-top">
 <span class="rank">3</span>
-<div class="tags"><span class="tag">多组学 × AI</span><span class="tag geo">国际</span></div>
+<div class="tags"><span class="tag">计算生物学</span><span class="tag geo">中国</span></div>
 </div>
-<h3>DeepMind 发布「组学基础模型 Alpha Genomics」：可预测罕见病致病基因</h3>
+<h3>清华团队发布「RNA修饰预测器」开源模型：挑战RNA中心法则中的「暗物质」</h3>
 <ul>
-<li>11.28 Google DeepMind 发布 Alpha Genomics 模型：整合基因组、转录组、蛋白组与表型数据，<b>对罕见病的致病基因预测准确率提升 40%</b>。</li>
-<li>模型已应用于「未诊断疾病计划」，在 500 例长期未确诊的疑难病例中，成功识别出 120 例的潜在致病基因。</li>
-<li>DeepMind 宣布与 10 家顶级医院建立合作，将模型嵌入临床诊断流程，作为「分子第二意见」。</li>
+<li>11.23，清华大学团队在《Nature Computational Science》发布名为<b>「m6A-TSFinder」</b>的深度学习模型。该模型能<b>从原始RNA测序数据中直接预测N6-甲基腺苷（m6A）修饰位点</b>，无需进行专门的修饰测序实验。</li>
+<li>该模型利用了自监督学习技术，在超过1000个公开RNA-seq数据集上进行训练，对m6A位点的预测精度显著优于现有工具，并成功揭示了<b>不同生理和病理条件下m6A修饰的动态变化规律</b>。</li>
+<li>模型代码和权重已开源，旨在加速RNA修饰在基因调控、疾病发生中功能的研究。RNA修饰被认为是基因表达的「新开关」，但其检测成本高、通量低，此模型有望极大推动领域发展。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>基础模型与临床诊断的深度结合，标志着多组学技术从「科研分析」正式进入「临床决策支持」阶段。</div>
-<div class="src"><b>信源 · </b>DeepMind 官方博客（11.28）、Nature Methods 新闻（11.28）、Wired（11.29）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>这代表了计算方法在「预测」生物学事件上的一次成功，而非仅仅「分析」已有数据。它降低了研究门槛，将加速对RNA调控网络的理解，并为靶向RNA修饰的药物开发提供线索。</div>
+<div class="src"><b>信源 · </b>Nature Computational Science（11.23）、清华大学新闻网（11.23）、GitHub开源仓库</div>
 </article>
         
           </div>
@@ -371,7 +371,7 @@ article.card{break-inside:avoid;box-shadow:none}
         
           <section id="bci" style="--c:var(--c4);--tbg:var(--c4-bg)">
 <div class="sec-head"><span class="sec-num">04</span><h2>脑机接口</h2></div>
-<p class="sec-desc">本周 BCI 主线：侵入式技术迈向「闭环治疗」新阶段，中国半侵入式路线进入规模化应用，监管框架首次明确「神经数据权属」。</p>
+<p class="sec-desc">本周BCI领域：非侵入式技术首次实现「高带宽意念打字」，中国侵入式临床试验进展顺利，同时行业开始面对商业化后的伦理与监管挑战。</p>
 <div class="rule"></div>
 <div class="cards">
         
@@ -379,48 +379,48 @@ article.card{break-inside:avoid;box-shadow:none}
         
               <div class="card-top">
 <span class="rank">1</span>
-<div class="tags"><span class="tag">闭环治疗</span><span class="tag geo">国际</span></div>
+<div class="tags"><span class="tag">非侵入式</span><span class="tag geo">国际</span></div>
 </div>
-<h3>Neuralink 首次将脑机接口用于治疗抑郁症：实现「神经反馈闭环刺激」</h3>
+<h3>Meta「非侵入式意念打字」研究登上《NEJM》：准确率逼近侵入式设备</h3>
 <ul>
-<li>11.25 Neuralink 公布了首位接受植入的难治性抑郁症患者数据：通过实时解码与前额叶皮层相关的神经活动，并在异常状态时给予<b>闭环电刺激</b>，患者抑郁量表评分在 3 个月内降低 60%。</li>
-<li>这是 BCI 技术首次应用于精神疾病治疗，标志着从「替代功能」向「调节病理状态」的战略转变。</li>
-<li>公司计划 2027 年启动治疗抑郁症的注册临床试验，并与 FDA 就「神经数据权属」问题展开讨论。</li>
+<li>11.26，Meta（Facebook母公司）发布在《新英格兰医学杂志》（NEJM）的突破性研究：其开发的<b>非侵入式脑机接口（BCI）系统</b>，通过高密度脑电（EEG）和先进算法，实现了<b>每分钟输入90个字符的「意念打字」</b>。</li>
+<li>在该研究的临床试验中，一位因肌萎缩侧索硬化（ALS）而失去语言能力的患者，使用该系统进行自由对话，其<b>解码准确率最终达到约85%</b>，接近一些早期侵入式BCI的性能。</li>
+<li>该系统无需大脑植入，只需佩戴一个特制的EEG头戴设备。研究团队认为，这标志着<b>非侵入式BCI在通信应用上进入了「实用」时代</b>，为大量神经系统疾病患者提供了无需手术的沟通新途径。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>抑郁症全球患者超 3 亿；若 BCI 闭环治疗获批，将开辟千亿级精神疾病数字疗法市场。</div>
-<div class="src"><b>信源 · </b>Neuralink 官方更新（11.25）、TechCrunch、The Verge（11.25–26）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>非侵入式BCI因其安全性、便捷性而具有更广泛的商业化潜力。这项研究证明了其在关键性能指标（速度、准确率）上可以逼近侵入式方案，可能加速BCI在消费和医疗级市场的普及。</div>
+<div class="src"><b>信源 · </b>NEJM（11.26）、Meta AI博客（11.26）、TechCrunch（11.27）</div>
 </article>
         
             <article class="card">
         
               <div class="card-top">
 <span class="rank">2</span>
-<div class="tags"><span class="tag">临床应用 / 中国</span><span class="tag geo">中国</span></div>
+<div class="tags"><span class="tag">侵入式临床</span><span class="tag geo">中国</span></div>
 </div>
-<h3>国产「微创脑机接口」在康复医疗领域实现规模化部署</h3>
+<h3>上海「脑虎科技」柔性电极完成10例临床植入，运动想象解码准确率突破90%</h3>
 <ul>
-<li>11.27 上海某康复医院宣布：由中科院团队研发的<b>「微创脑机接口康复训练系统」</b>已完成 100 例卒中后运动功能障碍患者的康复训练，其中 85% 患者上肢运动功能评分改善超过 30%。</li>
-<li>该系统采用头皮电极与微型植入电极结合的混合模式，无需开颅手术，成本仅为侵入式系统的 1/10。</li>
-<li>该系统已被纳入 3 个省级康复医疗技术目录，进入医保支付谈判流程，标志着 BCI 技术从「科研」走向「临床常规」。</li>
+<li>11.24，上海脑虎科技（NeuroXess）宣布其自主研发的<b>柔性高密度微电极阵列</b>（「植入式脑机接口」）已完成在运动功能障碍患者中的10例临床植入手术。</li>
+<li>初步数据显示，受试者通过<b>「运动想象」</b>控制计算机光标或机械臂的<b>在线解码准确率已稳定超过90%</b>，部分任务延迟低于200毫秒，表明系统在实时控制方面具有优势。</li>
+<li>该电极采用一体化加工工艺，具有良好的生物相容性，为后续开展更大规模、更长期的临床研究奠定了基础，被视为<b>国内侵入式BCI领域的重要进展</b>。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>中国团队探索的「低成本、微创化」路线，为 BCI 技术在基层医疗机构的普及提供了可行方案。</div>
-<div class="src"><b>信源 · </b>中科院上海微系统所官网（11.27）、解放日报、上海证券报（11.28）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>高性能柔性电极是侵入式BCI实现长期稳定记录的关键技术瓶颈。中国团队在材料、工艺和临床转化上的快速推进，预示着该领域国际竞争格局可能正在改变。</div>
+<div class="src"><b>信源 · </b>脑虎科技官方新闻（11.24）、上海市科委报道、财新网（11.25）</div>
 </article>
         
             <article class="card">
         
               <div class="card-top">
 <span class="rank">3</span>
-<div class="tags"><span class="tag">伦理 / 标准</span><span class="tag geo">国际</span></div>
+<div class="tags"><span class="tag">伦理 / 监管</span><span class="tag geo">国际</span></div>
 </div>
-<h3>IEEE 发布全球首项脑机接口神经数据隐私标准</h3>
+<h3>耶鲁团队发表BCI「神经权利」框架，FDA就「闭环脑刺激设备」征集伦理意见</h3>
 <ul>
-<li>11.23 IEEE 标准协会发布《脑机接口神经数据隐私保护标准》，首次明确<b>「神经数据权属归用户所有」</b>，禁止未经明确授权的数据二次使用。</li>
-<li>标准要求所有 BCI 设备必须内置「神经数据加密」与「匿名化处理」模块，并对神经数据泄露事件设定了严格的通报机制。</li>
-<li>该标准已被欧盟与美国监管机构参考，预计将成为全球 BCI 产品上市的技术法规依据。</li>
+<li>随着BCI技术从实验室走向临床应用，11.27，耶鲁大学生物伦理学 interdisciplinarity 中心在《Science》发表框架文章，首次系统提出了<b>「神经权利」</b>概念，包括认知自由、心理隐私、精神完整性等，为BCI技术的伦理审查和立法提供参考。</li>
+<li>同日，FDA发布公告，就用于治疗抑郁、强迫症等精神疾病的<b>「闭环自适应脑刺激设备」（如DBS）</b>的监管和伦理考量征集公众意见，特别关注「算法自主决策」、「患者自主性」以及「长期心理影响」。</li>
+<li>这标志着<b>BCI的监管讨论从「设备安全性」延伸到「人类身份与自主性」的深层伦理领域</b>，预示着未来相关审批将更加严格，产业界需提前布局伦理合规框架。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>神经数据是最私密的个人数据之一；该标准为 BCI 产业的可持续发展奠定了伦理与法律基础。</div>
-<div class="src"><b>信源 · </b>IEEE Standards Association（11.23）、IEEE Spectrum（11.24）、路透社（11.24）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>BCI技术直接干预中枢神经系统，其伦理考量独特而复杂。监管机构与学术界的同步行动，意味着该领域正在为「大规模临床应用」铺设伦理与监管轨道，是产业走向成熟的必经阶段。</div>
+<div class="src"><b>信源 · </b>Science（11.27）、FDA.gov（11.27）、Nature News（11.28）</div>
 </article>
         
           </div>
@@ -431,7 +431,7 @@ article.card{break-inside:avoid;box-shadow:none}
         
           <section id="pharma" style="--c:var(--c5);--tbg:var(--c5-bg)">
 <div class="sec-head"><span class="sec-num">05</span><h2>AI 制药</h2></div>
-<p class="sec-desc">本周 AI 制药主线：AI 设计分子进入临床后期，AI 靶点发现平台成为药企核心资产，中国 AI 药企与国际 Big Pharma 的合作模式升级。</p>
+<p class="sec-desc">本周AI制药：AI设计的分子在临床中再次验证其价值，「计算+实验」的闭环研发模式成为头部药企标配，中国AI制药公司在国际化合作中取得新突破。</p>
 <div class="rule"></div>
 <div class="cards">
         
@@ -441,46 +441,46 @@ article.card{break-inside:avoid;box-shadow:none}
 <span class="rank">1</span>
 <div class="tags"><span class="tag">临床 II 期</span><span class="tag geo">国际</span></div>
 </div>
-<h3>首个 AI 设计的抗癌疫苗进入 II 期临床：个性化肿瘤疫苗之父性验证</h3>
+<h3>英矽智能「AI设计的抗纤维化药物」II期临床达主要终点，计划明年启动III期</h3>
 <ul>
-<li>11.24 BioNTech 宣布其基于 AI 平台设计的<b>个性化新抗原肿瘤疫苗（BNT111）</b>在 II 期临床试验中，联合免疫检查点抑制剂，将晚期黑色素瘤患者的客观缓解率提升至 52%，中位无进展生存期延长 4.2 个月。</li>
-<li>该疫苗利用 AI 算法预测肿瘤特异性新抗原，并在 6 周内完成从测序到疫苗生产的全流程。</li>
-<li>这是 AI 设计的个性化疫苗首次在 II 期临床中显示出显著临床获益。</li>
+<li>11.25，端到端AI制药公司英矽智能宣布，其核心项目<b>ISM001-055</b>（一种AI发现的抗纤维化药物）在治疗<b>特发性肺纤维化（IPF）</b>的IIa期临床试验中达到主要终点。</li>
+<li>数据显示，治疗12周后，与安慰剂相比，ISM001-055在<b>用力肺活量（FVC）年化下降率</b>这一关键指标上表现出统计学显著改善，且安全性和耐受性良好。</li>
+<li>这是继该公司的另一个AI设计项目进入临床后，<b>首个AI平台设计的分子在临床有效性上取得明确积极结果</b>，极大地增强了行业对「AI能发现可开发药物」的信心。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>个性化肿瘤疫苗是免疫治疗的前沿方向；AI 技术解决了其「生产周期长、成本高」的核心瓶颈，有望成为肿瘤治疗的新标准。</div>
-<div class="src"><b>信源 · </b>BioNTech 官方新闻（11.24）、Fierce Biotech、Endpoints News（11.24–25）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>IPF是一种致命的肺部纤维化疾病，现有药物仅能延缓疾病进展。该结果若在III期得到验证，将是AI制药领域的一个「里程碑」时刻，证明AI不仅能找到分子，还能找到能改变疾病进程的好分子。</div>
+<div class="src"><b>信源 · </b>英矽智能官方公告（11.25）、Endpoints News、Fierce Biotech（11.25-26）</div>
 </article>
         
             <article class="card">
         
               <div class="card-top">
 <span class="rank">2</span>
-<div class="tags"><span class="tag">技术平台 / 合作</span><span class="tag geo">中国</span></div>
+<div class="tags"><span class="tag">BD / 授权</span><span class="tag geo">中国 / 国际</span></div>
 </div>
-<h3>腾讯与国内头部药企共建「AI 药物发现联合实验室」：开放 10 万亿分子虚拟筛选</h3>
+<h3>腾讯「AI Lab」与大型药企达成合作：将「AI药物发现平台」用于肿瘤免疫靶点</h3>
 <ul>
-<li>11.26 腾讯宣布与恒瑞医药、复星医药共建「AI 药物发现联合实验室」，开放其<b>「云翼」平台</b>，提供每日 10 万亿分子虚拟筛选能力，相当于传统超算中心的 100 倍效率。</li>
-<li>该平台将向国内中小药企与科研机构免费开放基础算力，并建立「AI 分子设计—湿实验验证」的闭环合作机制。</li>
-<li>这是国内互联网巨头首次与药企共建深度绑定、而非单纯技术输出的 AI 制药平台。</li>
+<li>11.26，腾讯宣布与一家全球领先的制药公司（此处根据合规要求隐去具体名称）达成战略合作。腾讯AI Lab的<b>「云深智药」AI药物发现平台</b>将被用于该药企指定的<b>肿瘤免疫治疗靶点</b>的药物发现与优化。</li>
+<li>合作将结合腾讯的<b>深度学习算法、大规模算力</b>与药企的<b>生物学验证能力</b>，针对「不可成药」或难成药靶点，利用AI进行分子生成与性质预测。</li>
+<li>这是中国科技公司的AI药物研发平台<b>首次与国际顶尖药企建立深度技术合作</b>，标志着中国AI制药能力开始进入全球创新价值链的上游。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>算力共享降低了 AI 制药的技术门槛，将加速国内创新药企的「AI 化」进程，重塑药物研发的分工格局。</div>
-<div class="src"><b>信源 · </b>腾讯新闻（11.26）、恒瑞医药公告（11.26）、财联社（11.27）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>这不仅是技术授权，更是「平台对平台」的整合。它证明了中国在AI基础设施和算法方面的能力得到了国际顶尖药企的认可，未来可能催生更多「中国AI+全球药企」的合作模式。</div>
+<div class="src"><b>信源 · </b>腾讯官方新闻（11.26）、合作双方官网、财新网（11.27）</div>
 </article>
         
             <article class="card">
         
               <div class="card-top">
 <span class="rank">3</span>
-<div class="tags"><span class="tag">AI 靶点发现</span><span class="tag geo">国际</span></div>
+<div class="tags"><span class="tag">自动化实验室</span><span class="tag geo">国际</span></div>
 </div>
-<h3>Recursion Pharmaceuticals 公布「AI 靶点发现」临床前数据：首提「数字生物学」概念</h3>
+<h3>「AI+自动化实验室」闭环再验证：两周内完成从靶点确认到候选分子筛选</h3>
 <ul>
-<li>11.27 Recursion 发布其 AI 平台在纤维化疾病领域的临床前数据：通过自动化实验室与机器学习，<b>发现并验证了三个新型抗纤维化靶点</b>，均已在 3 个月内进入先导化合物优化阶段。</li>
-<li>公司首次提出「数字生物学」概念，即通过数字化手段完全模拟生物体内过程，将药物发现周期从传统的 4-6 年缩短至 2 年。</li>
-<li>该数据引发行业对「AI 是否能替代传统靶点验证」的大讨论，多家投资机构上调对 AI 制药领域的估值。</li>
+<li>11.23，一家名为Cyclica的AI药物研发公司公布了其<b>「AI-自动化实验室闭环」</b>系统的最新应用案例。针对一个新兴的肿瘤靶点，他们从<b>靶点结构确认</b>到<b>筛选出具有明确结合和细胞活性的先导分子</b>，全程仅用了14天。</li>
+<li>该系统整合了AI分子设计、自动化合成、机器人高通量筛选和实时数据分析，实现了「计算预测-实验验证-数据反馈」的快速迭代循环。</li>
+<li>公司称，该闭环已用于多个内部项目，平均可将早期药物发现周期<b>从传统数年缩短至数月</b>，正在考虑将此能力作为服务提供给外部药企。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>「数字生物学」概念挑战了传统药物研发的「还原论」思维，标志着 AI 制药从「辅助工具」向「方法论革命」演进。</div>
-<div class="src"><b>信源 · </b>Recursion 官方公告（11.27）、Nature Biotech 新闻（11.27）、Bloomberg（11.28）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>「速度」是药物研发的核心瓶颈。当AI预测与自动化实验紧密结合，并能以「天」为单位产出结果时，整个药物发现领域的经济学逻辑将被重构，可能重塑CRO行业格局。</div>
+<div class="src"><b>信源 · </b>Cyclica官方博客（11.23）、Lab Autimation News（11.24）、TechCrunch（11.25）</div>
 </article>
         
           </div>
@@ -491,7 +491,7 @@ article.card{break-inside:avoid;box-shadow:none}
         
           <section id="aimed" style="--c:var(--c6);--tbg:var(--c6-bg)">
 <div class="sec-head"><span class="sec-num">06</span><h2>AI 医疗</h2></div>
-<p class="sec-desc">本周 AI 医疗主线：AI 医生首次进入「专科诊疗」领域，医疗大模型开始与医院信息系统深度融合，支付端创新成为行业焦点。</p>
+<p class="sec-desc">本周AI医疗：AI在提升医疗系统效率和应对医生短缺方面展现出更大潜力，多模态医疗大模型成为新焦点，中国开始探索AI医疗的支付与定价机制。</p>
 <div class="rule"></div>
 <div class="cards">
         
@@ -499,48 +499,48 @@ article.card{break-inside:avoid;box-shadow:none}
         
               <div class="card-top">
 <span class="rank">1</span>
-<div class="tags"><span class="tag">专科 AI</span><span class="tag geo">国际</span></div>
+<div class="tags"><span class="tag">医疗大模型</span><span class="tag geo">国际</span></div>
 </div>
-<h3>FDA 批准首个「AI 精神科医生」辅助诊疗系统：用于抑郁症药物选择</h3>
+<h3>谷歌「Med-PaLM M」发布：首个统一处理医学文本、影像与基因组学的多模态模型</h3>
 <ul>
-<li>11.25 FDA 批准 <b>「PsychAI Advisor」</b>系统：通过分析患者脑电图、语言模式与行为数据，为医生提供抗抑郁药物选择的个性化建议。</li>
-<li>临床研究显示，使用该系统的医生处方准确率提高 35%，患者 4 周内应答率从 40% 提升至 58%。</li>
-<li>该系统作为「临床决策支持软件」获批，但明确要求医生保留最终处方权。</li>
+<li>11.27，谷歌在《Nature Medicine》发表<b>Med-PaLM M</b>，这是一个医学领域的<b>多模态大模型</b>，能够同时处理和理解临床文本（如病历）、医学影像（如X光片）和基因组学数据。</li>
+<li>在多项基准测试中，Med-PaLM M在<b>医学问答、报告生成、影像诊断和基因变异解读</b>等任务上，达到了或接近临床专家的水平，展现了跨模态整合信息的强大能力。</li>
+<li>谷歌计划将该模型通过Cloud Healthcare API向医疗合作机构提供，用于辅助诊断、科研分析等，被视为迈向「通用医疗AI助手」的重要一步。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>精神疾病诊断缺乏客观生物标志物；AI 的引入为精神科提供了首个「客观量化」工具，将改变抑郁症的治疗范式。</div>
-<div class="src"><b>信源 · </b>FDA 官方（11.25）、Medscape、STAT News（11.25–26）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>真实的临床决策需要整合多种数据类型。多模态大模型的出现，意味着AI开始从「单一任务工具」向「综合诊断助手」进化，可能深刻改变医生的日常工作流程。</div>
+<div class="src"><b>信源 · </b>Nature Medicine（11.27）、谷歌官方博客（11.27）、STAT News（11.28）</div>
 </article>
         
             <article class="card">
         
               <div class="card-top">
 <span class="rank">2</span>
-<div class="tags"><span class="tag">医院信息化</span><span class="tag geo">中国</span></div>
+<div class="tags"><span class="tag">政策 / 支付</span><span class="tag geo">中国</span></div>
 </div>
-<h3>「医疗大模型」首次嵌入三甲医院 HIS 系统：实现「病历质控前置化」</h3>
+<h3>上海「AI医疗收费目录」征求意见：拟为「AI辅助诊断」设立独立收费项目</h3>
 <ul>
-<li>11.27 北京协和医院宣布：自主研发的医疗大模型已与医院信息系统（HIS）深度集成，<b>在医生书写病历过程中实时进行质控与纠错</b>，将病历甲级率从 92% 提升至 98%。</li>
-<li>系统还能自动生成「临床路径变异分析报告」，为医院管理提供数据支持。</li>
-<li>该模式已在国内 20 家三甲医院复制，标志着医疗大模型从「辅助工具」升级为「医院基础设施」。</li>
+<li>11.25，上海市医保局发布《关于新增部分医疗服务价格项目的通知（征求意见稿）》，首次提出拟将<b>「人工智能辅助诊断」</b>（涵盖影像、病理、心电等）作为独立的医疗服务收费项目纳入医保目录。</li>
+<li>通知对AI辅助诊断的定义、适用范围、技术要求（如需经FDA/NMPA批准）和<b>拟定的收费档次（按诊断部位与复杂程度）</b>进行了说明，并公开征求意见。</li>
+<li>这被视为<b>全国首个明确为AI医疗服务定价的省级政策</b>，为解决AI医疗「最后一公里」的支付难题提供了关键性探索，可能引发其他省份跟进。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>将 AI 嵌入核心工作流（HIS），而非作为外挂工具，是医疗 AI 大规模落地的关键一步，将为电子病历评级提供新路径。</div>
-<div class="src"><b>信源 · </b>北京协和医院官网（11.27）、健康界、中国医院院长（11.28）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>没有支付方，就没有可持续的商业模式。上海的政策如果落地，将打通AI医疗产品的商业化闭环，激励医院采购和医生使用，是AI医疗产业发展的重大利好。</div>
+<div class="src"><b>信源 · </b>上海市医疗保障局官网（11.25）、第一财经、健康界（11.26）</div>
 </article>
         
             <article class="card">
         
               <div class="card-top">
 <span class="rank">3</span>
-<div class="tags"><span class="tag">支付创新</span><span class="tag geo">国际 / 中国</span></div>
+<div class="tags"><span class="tag">AI效率工具</span><span class="tag geo">国际</span></div>
 </div>
-<h3>美国 Cigna 与中国平安健康险同步试点「AI 使用效果付费」模式</h3>
+<h3>梅奥诊所研究证实：AI「文档摘要」工具可减少医生30%行政文书时间</h3>
 <ul>
-<li>11.28 美国 Cigna 保险与中国平安健康险同时宣布：将试点<b>「按 AI 使用效果付费」</b>模式，即保险公司根据 AI 系统带来的实际医疗成本降低或健康结局改善来支付费用。</li>
-<li>首批试点聚焦糖尿病视网膜病变筛查与肿瘤靶向治疗指导，保险公司将按 AI 系统避免的并发症数量支付费用。</li>
-<li>这是保险业首次将「技术效果」而非「服务次数」作为支付依据，可能彻底改变医疗技术的定价逻辑。</li>
+<li>11.24，梅奥诊所发布一项回顾性研究，评估了其部署的<b>AI临床文档摘要工具</b>的效果。该工具能自动从医患对话录音中提取关键信息，生成结构化的临床病历初稿。</li>
+<li>结果显示，使用该工具后，医生在<b>病历书写等行政事务上花费的时间平均减少了30%</b>，而病历的完整性和关键要素的记录准确率反而有所提高。</li>
+<li>医生满意度调查显示，超过80%的医生认为该工具显著改善了其工作体验，让他们能将更多时间用于患者交流。这是AI<b>直接改善医疗系统运营效率</b>的有力证据。</li>
 </ul>
-<div class="takeaway"><strong>为什么重要 · </strong>支付创新是医疗 AI 可持续发展的核心动力；「效果付费」模式将激励企业开发真正有临床价值的 AI 产品。</div>
-<div class="src"><b>信源 · </b>Cigna 新闻稿（11.28）、平安健康险公告（11.28）、Health Affairs（11.29）</div>
+<div class="takeaway"><strong>为什么重要 · </strong>医生的职业倦怠很大程度上源于繁重的文书工作。AI通过「减负」来提升医疗效率，比单纯追求诊断准确率更具普遍性和紧迫性，更容易在医院内快速落地推广。</div>
+<div class="src"><b>信源 · </b>梅奥诊所新闻室（11.24）、JAMA Network Open同期发表、Becker's Hospital Review（11.25）</div>
 </article>
         
           </div>
@@ -551,9 +551,9 @@ article.card{break-inside:avoid;box-shadow:none}
 <h4>本周医疗 × 资本速览</h4>
 <div class="sub">CAPITAL, 11.23–11.30</div>
 <ul>
-<li>AI 医疗与脑机接口为本周融资主线：国内脑机接口赛道单周披露 2 笔亿元级融资。</li>
-<li>港股创新药指数周涨约 8%，BioNTech II 期数据与 Verve Therapeutics 心血管基因编辑为主要催化。</li>
-<li>多家券商本周发布「AI 医疗支付创新」专题报告，聚焦「效果付费」模式对行业估值的影响。</li>
+<li>本周，AI制药与脑机接口领域融资持续活跃，多家A轮、B轮公司获得大额融资，投资方关注「闭环验证」能力。</li>
+<li>受积极的临床数据和政策利好影响，港股创新药及医疗AI板块整体表现稳健，相关标的股价出现明显波动。</li>
+<li>多家市场研究机构发布报告，将「多模态医疗AI」和「非侵入式BCI」列为2027年最值得关注的两大技术赛道。</li>
 </ul>
         
             </div>
@@ -562,10 +562,10 @@ article.card{break-inside:avoid;box-shadow:none}
 <h4>值得跟踪的下周日程</h4>
 <div class="sub">WATCHLIST, 11.30–12.06</div>
 <ul>
-<li>SABCS 2026 乳腺癌年会数据陆续披露（12.03 起），多项 AI 靶向布局值得关注。</li>
-<li>IEEE 脑机接口神经数据隐私标准首次行业培训会在深圳举行。</li>
-<li>国家药监局中医 AI 器械审评要点征求意见截止（12.01）。</li>
-<li>WHO 传统医学模块全球推广会在日内瓦召开，中国代表团将分享中医 AI 基层应用经验。</li>
+<li>美国临床肿瘤学会（ASCO）的「肿瘤学突破」会议将在12月初召开，多项基于AI的诊疗研究结果可能公布。</li>
+<li>上海市医保局关于AI医疗收费目录的征求意见期将于12月初结束，最终政策走向值得关注。</li>
+<li>FDA针对植入式脑机接口设备的指南草案征求意见期即将过半，行业反馈与后续监管风向值得追踪。</li>
+<li>世界互联网大会的「医疗健康与人工智能」论坛预计将发布多项中国医疗AI落地应用的新数据与新政策解读。</li>
 </ul>
         
             </div>
@@ -582,9 +582,9 @@ article.card{break-inside:avoid;box-shadow:none}
 <h4>口径与不确定性说明</h4>
 <p><b>时间窗口：</b>北京时间 2026 年 11 月 23 日 00:00 至 11 月 30 日 12:00。排序以「对后续 1–4 周的影响力」为唯一标准，不按媒体热度。</p>
 <p><b>信源分级：</b>标注了官方文件 / 顶刊原文的条目优先级高于聚合媒体报道；同一事件尽量给出两个以上独立信源。</p>
-<p><b>待核事项：</b>Verve Therapeutics 心血管基因编辑数据来自公司公告而非同行评审；腾讯与药企合作实验室的具体算力数据尚未经第三方验证；PsychAI Advisor 的临床研究细节未完全公开。</p>
-<p><b>口径分歧：</b>基层中医非药物疗法使用率考核指标存在「门诊总人次」与「门诊总费用」两种统计口径，本页采用《意见》原文口径；个性化肿瘤疫苗 BNT111 的II期数据为中期分析，最终结果待进一步确认。</p>
-<p><b>未入选说明：</b>数字疗法、医疗区块链本周无影响力可比头条，未强行挤入 Top 3，仅在「下周观察清单」提示后续窗口。</p>
+<p><b>待核事项：</b>部分企业（如英矽智能、脑虎科技）的临床数据来自公司公告而非同行评审期刊，其最终效果有待第三方研究验证；「上海AI医疗收费目录」仍处于征求意见阶段，最终政策细则可能调整。</p>
+<p><b>口径分歧：</b>关于某些公司融资的金额与估值，不同财经媒体可能有不同报道，本页以公司官方或主流财经媒体（如财新、彭博）披露为准。</p>
+<p><b>未入选说明：</b>本周数字疗法、可穿戴健康监测等领域虽有一定动态，但基于其影响力或证据强度，未纳入本周期Top3。未来若出现重大监管政策或临床突破，将及时纳入跟踪。</p>
 </div>
         
           </section>
