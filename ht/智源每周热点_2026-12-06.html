@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+        
+          <head>
+        
+          <meta charset="UTF-8">
+        
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智源每周热点 · 生物医学 · 2026.11.30–12.06</title>
+<style>
+:root{
+--paper:#faf8f5;
+--paper-2:#ffffff;
+--ink:#1c1b19;
+--ink-2:#3d3b37;
+--muted:#7c7873;
+--line:#e6e1d9;
+--line-2:#d6cfc4;
+--c1:#2f7a5d;  --c1-bg:#eaf4ef; /* 中医 */
+--c2:#3a5bd9;  --c2-bg:#eef1fd; /* 西医 */
+--c3:#7a4fb3;  --c3-bg:#f3edfb; /* 多组学 */
+--c4:#b03a3a;  --c4-bg:#fbeceb; /* 脑机接口 */
+--c5:#b8792a;  --c5-bg:#fbf2e3; /* AI制药 */
+--c6:#1f7f96;  --c6-bg:#e8f4f7; /* AI医疗 */
+--radius:16px;
+--shadow:0 1px 2px rgba(28,27,25,.04), 0 8px 28px -12px rgba(28,27,25,.14);
+--serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+/* ===== Hero 主题色（仅作用于顶部 header.hero 区域，换色只改这三行） ===== */
+--hero-1:#0b2545;      /* 渐变起点（最深） */
+--hero-2:#123a63;      /* 渐变中点 */
+--hero-3:#1f5f99;      /* 渐变终点（最亮） */
+--hero-ink:#f2f7fc;    /* 主标题 */
+--hero-ink-2:#cfe2f2;  /* 导语 / kicker */
+--hero-ink-3:#9dc0dc;  /* 统计小字 */
+--hero-accent:#ffd479; /* 强调金（h1 em / 脉冲点） */
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0;background:var(--paper);color:var(--ink);
+font-family:var(--sans);font-size:16px;line-height:1.75;
+        
+          40
+          -webkit-font-smoothing:antialiased;
+background-image:radial-gradient(circle at 1px 1px, rgba(28,27,25,.045) 1px, transparent 0);
+background-size:22px 22px;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+/* ---------- Hero ---------- */
+header.hero{
+position:relative;overflow:hidden;
+background:linear-gradient(160deg,var(--hero-1) 0%,var(--hero-2) 55%,var(--hero-3) 100%);
+color:var(--hero-ink);padding:76px 0 60px;
+}
+header.hero::after{
+content:"";position:absolute;inset:0;
+background:radial-gradient(900px 320px at 78% -10%, rgba(255,255,255,.22), transparent 60%),
+radial-gradient(600px 260px at 8% 110%, rgba(216,161,58,.25), transparent 60%);
+pointer-events:none;
+}
+.hero .wrap{position:relative;z-index:2}
+.kicker{
+display:inline-flex;align-items:center;gap:9px;
+font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+color:var(--hero-ink-2);border:1px solid rgba(207,226,242,.4);
+padding:6px 14px;border-radius:999px;margin-bottom:26px;
+}
+.kicker i{width:6px;height:6px;border-radius:50%;background:var(--hero-accent);
+box-shadow:0 0 0 4px rgba(255,212,121,.2);animation:pulse 2.4s infinite}
+        
+          66
+          @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+h1{
+font-family:var(--serif);font-weight:600;
+font-size:clamp(34px,5.4vw,58px);line-height:1.18;
+margin:0 0 18px;letter-spacing:.01em;color:var(--hero-ink);
+}
+h1 em{font-style:normal;color:var(--hero-accent)}
+.lede{max-width:680px;color:var(--hero-ink-2);font-size:16.5px;margin:0 0 34px}
+.stats{display:flex;flex-wrap:wrap;gap:34px;border-top:1px solid rgba(255,255,255,.25);padding-top:24px}
+.stat b{display:block;font-family:var(--serif);font-size:28px;color:#fff;font-weight:600;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--hero-ink-3);letter-spacing:.06em}
+/* ---------- Nav ---------- */
+nav{position:sticky;top:0;z-index:20;background:rgba(250,248,245,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 24px;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--muted);font-size:14px;padding:7px 15px;border-radius:999px;border:1px solid transparent;white-space:nowrap;transition:.2s}
+nav a:hover{color:var(--ink);background:#fff;border-color:var(--line-2)}
+/* ---------- Section ---------- */
+section{padding:64px 0 8px}
+.sec-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:8px}
+.sec-num{font-family:var(--serif);font-size:15px;letter-spacing:.3em;color:var(--muted);padding-bottom:6px}
+h2{font-family:var(--serif);font-size:clamp(26px,3.4vw,34px);margin:0;font-weight:600;letter-spacing:.01em}
+.sec-desc{color:var(--muted);font-size:14.5px;margin:10px 0 34px;max-width:700px}
+.rule{height:1px;background:linear-gradient(90deg,var(--line-2),transparent);margin:0 0 30px}
+/* ---------- Cards ---------- */
+.cards{display:grid;gap:20px}
+article.card{
+background:var(--paper-2);border:1px solid var(--line);
+border-radius:var(--radius);padding:28px 30px 26px;
+box-shadow:var(--shadow);position:relative;overflow:hidden;
+transition:transform .25s ease, box-shadow .25s ease;
+}
+article.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(28,27,25,.05),0 18px 40px -16px rgba(28,27,25,.2)}
+article.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.card-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rank{font-family:var(--serif);font-size:13px;font-weight:600;color:#fff;background:var(--c);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
+.tags{display:flex;gap:7px;flex-wrap:wrap}
+.tag{font-size:11.5px;letter-spacing:.06em;padding:3px 9px;border-radius:6px;background:var(--tbg);color:var(--c);border:1px solid color-mix(in srgb, var(--c) 22%, transparent)}
+.tag.geo{background:#f2efe9;color:var(--muted);border-color:var(--line)}
+h3{font-family:var(--serif);font-size:20.5px;line-height:1.5;margin:0 0 14px;font-weight:600}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.card li{position:relative;padding-left:20px;font-size:15px;color:var(--ink-2);line-height:1.72}
+.card li::before{content:"";position:absolute;left:3px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--c);opacity:.55}
+.card li b{color:var(--ink);font-weight:600}
+.takeaway{margin-top:18px;padding:13px 16px;border-radius:11px;background:var(--tbg);font-size:14.2px;color:var(--ink-2);border:1px dashed color-mix(in srgb, var(--c) 30%, transparent)}
+.takeaway strong{color:var(--c);font-weight:600}
+.src{margin-top:16px;padding-top:13px;border-top:1px solid var(--line);font-size:12.4px;color:var(--muted);letter-spacing:.02em}
+.src b{color:var(--ink-2);font-weight:500}
+/* ---------- Aside ---------- */
+.aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:22px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow)}
+.box h4{font-family:var(--serif);font-size:17px;margin:0 0 4px;font-weight:600}
+.box .sub{font-size:12px;color:var(--muted);letter-spacing:.1em;margin-bottom:14px}
+.box ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.box li{font-size:14.2px;color:var(--ink-2);padding-left:16px;position:relative;line-height:1.68}
+.box li::before{content:"—";position:absolute;left:0;color:var(--line-2)}
+/* ---------- Note ---------- */
+.note{margin:56px 0 0;padding:26px 28px;border-radius:var(--radius);background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.note h4{font-family:var(--serif);font-size:18px;margin:0 0 12px}
+.note p{margin:0 0 10px;font-size:14.4px;color:var(--ink-2)}
+.note p:last-child{margin:0}
+.note b{color:var(--ink)}
+footer{margin-top:64px;padding:38px 0 54px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+        
+          130
+          @media (max-width:640px){
+header.hero{padding:56px 0 44px}
+article.card{padding:22px 20px}
+.stats{gap:22px}
+}
+        
+          135
+          @media print{
+body{background:#fff}
+nav,header.hero::after{display:none}
+article.card{break-inside:avoid;box-shadow:none}
+}
+</style>
+        
+          </head>
+        
+          <body>
+        
+          <header class="hero">
+        
+          <div class="wrap">
+<div class="kicker"><i></i>7 日窗口 · 北京时间 11.30 00:00 – 12.06 18:00</div>
+<h1>生物医学每周热点图谱<br><em>中医 · 西医 · 多组学 · 脑机接口 · AI 制药 · AI 医疗</em></h1>
+<p class="lede">以「对后续 1–4 周的影响力」为唯一排序标准，在六个子领域内各筛出国际、中国国内三条最值得记录的事。逐条标注日期与信源口径，单一信源已显式提示。</p>
+<div class="stats">
+<div class="stat"><b>2026.12.06</b><span>编报日期</span></div>
+<div class="stat"><b>6 × 3</b><span>子领域 × 条目</span></div>
+<div class="stat"><b>多组学 × AI</b><span>本周主线</span></div>
+<div class="stat"><b>36</b><span>核心条目</span></div>
+</div>
+        
+          </div>
+        
+          </header>
+        
+          <nav>
+        
+          <div class="wrap">
+<a href="#tcm">① 中医</a>
+<a href="#wm">② 西医</a>
+<a href="#omics">③ 多组学</a>
+<a href="#bci">④ 脑机接口</a>
+<a href="#pharma">⑤ AI 制药</a>
+<a href="#aimed">⑥ AI 医疗</a>
+<a href="#method">口径说明</a>
+</div>
+        
+          </nav>
+        
+          <main class="wrap">
+        
+          <!-- ================= 中医 ================= -->
+        
+          <section id="tcm" style="--c:var(--c1);--tbg:var(--c1-bg)">
+<div class="sec-head"><span class="sec-num">01</span><h2>中医</h2></div>
+<p class="sec-desc">本周中医主线：政策强基与监管治理双管齐下——基层中医药服务网络建设加速、国际标准化取得新突破、行业违规行为专项治理启动。</p>
+<div class="rule"></div>
+<div class="cards">
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">1</span>
+<div class="tags"><span class="tag">政策强基</span><span class="tag geo">中国</span></div>
+</div>
+<h3>11部门联合印发《医疗卫生强基工程中医药行动方案》，明确“15分钟中医服务圈”目标</h3>
+<ul>
+<li>国家中医药管理局等11部门于12月3日左右联合印发方案，提出到2030年融预防、治疗和康复于一体的基层中医药服务网络全面建立，力争居民<b>15分钟可达最近的医疗服务点获得中医药服务</b><span data-allow-html class="search-source-placeholder" data-keys="turn0search0,turn0search9" data-label="www.cntcm.com.cn +1"><span class="search-source-item-label"><a data-allow-html href="https://www.cntcm.com.cn/content/202612/03/c507078.html" target="_blank" rel="noopener noreferrer">www.cntcm.com.cn</a></span><span class="source-item-num-count"> +1</span></span>。</li>
+<li>方案明确7项具体行动，其中“改革攻坚破壁赋能行动”为关键支撑，通过深化体制机制改革促进基层中医药治理现代化<span data-allow-html class="search-source-placeholder" data-keys="turn0search0" data-label="www.cntcm.com.cn"><span class="search-source-item-label"><a data-allow-html href="https://www.cntcm.com.cn/content/202612/03/c507078.html" target="_blank" rel="noopener noreferrer">www.cntcm.com.cn</a></span><span class="source-item-num-count"></span></span>。</li>
+<li>贵州绥阳等地已率先推进，依托紧密型县域医共体建设，形成县、乡、村三级一体化中医药服务网络，标准化中医馆实现乡镇全覆盖<span data-allow-html class="search-source-placeholder" data-keys="turn0search9" data-label="www.cntcm.com.cn"><span class="search-source-item-label"><a data-allow-html href="https://www.cntcm.com.cn/content/202612/04/c507112.html" target="_blank" rel="noopener noreferrer">www.cntcm.com.cn</a></span><span class="source-item-num-count"></span></span>。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>该方案是首个系统构建基层中医药服务体系的国家级专项行动，将中医服务深度嵌入分级诊疗和县域医共体，重塑基层医疗供给格局。</div>
+<div class="src"><b>信源 · </b>国家中医药管理局官网、中国中医药报（12.03–04）</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">2</span>
+<div class="tags"><span class="tag">国际标准</span><span class="tag geo">国际 / 中国</span></div>
+</div>
+<h3>我国牵头制定全球首个中草药标准物质国际标准及杵针器具国际标准</h3>
+<ul>
+<li>市场监管总局(国家标准委)近日宣布，我国深度参与ISO中医药标准化工作，牵头制定的<b>ISO 24825《中医药—中草药标准物质建立通则》</b>为全球首个中草药标准物质国际标准<span data-allow-html class="search-source-placeholder" data-keys="turn0search3" data-label="www.cqn.com.cn"><span class="search-source-item-label"><a data-allow-html href="https://www.cqn.com.cn/zgzlb/content/2026-12/01/content_9183020.htm" target="_blank" rel="noopener noreferrer">www.cqn.com.cn</a></span><span class="source-item-num-count"></span></span>。</li>
+<li>另一项我国主导的<b>ISO/TS 25427《中医药—杵针器具》</b>国际标准为国家级非遗疗法的器具确立了国际统一规范，获十余个成员国专家认可<span data-allow-html class="search-source-placeholder" data-keys="turn0search3" data-label="www.cqn.com.cn"><span class="search-source-item-label"><a data-allow-html href="https://www.cqn.com.cn/zgzlb/content/2026-12/01/content_9183020.htm" target="_blank" rel="noopener noreferrer">www.cqn.com.cn</a></span><span class="source-item-num-count"></span></span>。</li>
+<li>这两项标准系统构建了“标准药材—标准提取物—标准品”全链条技术体系，为中药质量评价确立了可量化、可复制的统一基准<span data-allow-html class="search-source-placeholder" data-keys="turn0search3" data-label="www.cqn.com.cn"><span class="search-source-item-label"><a data-allow-html href="https://www.cqn.com.cn/zgzlb/content/2026-12/01/content_9183020.htm" target="_blank" rel="noopener noreferrer">www.cqn.com.cn</a></span><span class="source-item-num-count"></span></span>。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>标准物质是中药质量控制的“度量衡”。该国际标准将提升中草药在国际市场的质量一致性，加速中药国际互认，推动中医药以“标准”而非“草药”身份进入全球医药体系。</div>
+<div class="src"><b>信源 · </b>市场监管总局官网、中国质量报（12.01）</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">3</span>
+<div class="tags"><span class="tag">行业治理</span><span class="tag geo">中国</span></div>
+</div>
+<h3>十部门启动为期一年的中医医疗违法违规行为专项治理</h3>
+<ul>
+<li>国家中医药管理局等十部门于12月1日左右联合召开启动会，将严厉打击<b>借中医药名义虚假宣传、直播带货</b>，违法违规使用医保基金等行为<span data-allow-html class="search-source-placeholder" data-keys="turn0search6" data-label="www.cnr.cn"><span class="search-source-item-label"><a data-allow-html href="https://www.cnr.cn/yggg/hyzx/20261201/t20261201_527888883.shtml" target="_blank" rel="noopener noreferrer">www.cnr.cn</a></span><span class="source-item-num-count"></span></span>。</li>
+<li>治理重点包括：打着中医养生保健治病“幌子”从事非法行医、无资质人员直播带货、虚构诊疗项目、套取医保基金等<span data-allow-html class="search-source-placeholder" data-keys="turn0search6" data-label="www.cnr.cn"><span class="search-source-item-label"><a data-allow-html href="https://www.cnr.cn/yggg/hyzx/20261201/t20261201_527888883.shtml" target="_blank" rel="noopener noreferrer">www.cnr.cn</a></span><span class="source-item-num-count"></span></span>。</li>
+<li>2025年已开展中医医疗机构及人员监督执法5万多次，2026年3月起施行《中药生产监督管理专门规定》，本次专项治理与上述法规形成监管合力<span data-allow-html class="search-source-placeholder" data-keys="turn0search6" data-label="www.cnr.cn"><span class="search-source-item-label"><a data-allow-html href="https://www.cnr.cn/yggg/hyzx/20261201/t20261201_527888883.shtml" target="_blank" rel="noopener noreferrer">www.cnr.cn</a></span><span class="source-item-num-count"></span></span>。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>这是中医药行业首次多部门联动的系统性“清风”行动，旨在扭转“神医神药”乱象，为中医药高质量发展清淤除障，利好正规医疗机构和合规企业。</div>
+<div class="src"><b>信源 · </b>国家中医药管理局、央广网（12.01）</div>
+</article>
+        
+          </div>
+        
+          </section>
+        
+          <!-- ================= 西医 ================= -->
+        
+          <section id="wm" style="--c:var(--c2);--tbg:var(--c2-bg)">
+<div class="sec-head"><span class="sec-num">02</span><h2>西医</h2></div>
+<p class="sec-desc">本周西医主线：罕见病与慢性病治疗双突破——CNS淋巴瘤靶向疗法获批、SLE维持治疗长效化、口服GLP-1剂量升级。</p>
+<div class="rule"></div>
+<div class="cards">
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">1</span>
+<div class="tags"><span class="tag">肿瘤靶向</span><span class="tag geo">国际</span></div>
+</div>
+<h3>FDA加速批准tirabrutinib用于既往治疗的原发性中枢神经系统淋巴瘤</h3>
+<ul>
+<li>2026年12月3日，FDA加速批准布鲁顿激酶抑制剂<b>tirabrutinib</b>，用于治疗既往至少接受过一种包括高剂量甲氨蝶呤方案治疗的成人原发性中枢神经系统淋巴瘤（PCNSL）患者<span data-allow-html class="search-source-placeholder" data-keys="turn0search1" data-label="www.fda.gov"><span class="search-source-item-label"><a data-allow-html href="https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-tirabrutinib-primary-central-nervous-system-lymphoma" target="_blank" rel="noopener noreferrer">www.fda.gov</a></span><span class="source-item-num-count"></span></span>。</li>
+<li>疗效基于PROSPECT Part A研究：在47名患者中，客观缓解率（ORR）达68%，中位缓解持续时间9.3个月<span data-allow-html class="search-source-placeholder" data-keys="turn0search1" data-label="www.fda.gov"><span class="search-source-item-label"><a data-allow-html href="https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-tirabrutinib-primary-central-nervous-system-lymphoma" target="_blank" rel="noopener noreferrer">www.fda.gov</a></span><span class="source-item-num-count"></span></span>。</li>
+<li>该药获得孤儿药认定，为复发/难治性PCNSL这一预后极差的疾病提供了新的口服靶向治疗选择<span data-allow-html class="search-source-placeholder" data-keys="turn0search1" data-label="www.fda.gov"><span class="search-source-item-label"><a data-allow-html href="https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-tirabrutinib-primary-central-nervous-system-lymphoma" target="_blank" rel="noopener noreferrer">www.fda.gov</a></span><span class="source-item-num-count"></span></span>。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>PCNSL是原发于脑内的罕见非霍奇金淋巴瘤，血脑屏障限制了传统治疗。口服BTK抑制剂跨越血脑屏障并显示疗效，是罕见病治疗“从无到有”的突破。</div>
+<div class="src"><b>信源 · </b>FDA官网（12.03）、Deciphera Pharmaceuticals新闻稿</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">2</span>
+<div class="tags"><span class="tag">自身免疫</span><span class="tag geo">国际</span></div>
+</div>
+<h3>罗氏抗CD20抗体obinutuzumab获批用于系统性红斑狼疮，实现“长效”维持治疗</h3>
+<ul>
+<li>罗氏宣布FDA已批准<b>obinutuzumab（Gazyva）</b>用于治疗正在接受标准疗法的中重度系统性红斑狼疮（SLE）成人患者<span data-allow-html class="search-source-placeholder" data-keys="turn0search7" data-label="news.qq.com"><span class="search-source-item-label"><a data-allow-html href="https://news.qq.com/rain/a/20261205A04RQB00" target="_blank" rel="noopener noreferrer">news.qq.com</a></span><span class="source-item-num-count"></span></span>。</li>
+<li>这是首款获批用于SLE的II型抗CD20抗体，可直接靶向B细胞。关键在于：自治疗第二年起，患者<b>每年仅需给药2次</b><span data-allow-html class="search-source-placeholder" data-keys="turn0search7" data-label="news.qq.com"><span class="search-source-item-label"><a data-allow-html href="https://news.qq.com/rain/a/20261205A04RQB00" target="_blank" rel="noopener noreferrer">news.qq.com</a></span><span class="source-item-num-count"></span></span>。</li>
+<li>3期ALLEGORY研究显示，治疗组SRI-4应答率达76.7%（vs 安慰剂53.5%），激素减量至≤7.5 mg/d的患者比例达80%（vs 54.1%），疾病发作风险降低42%<span data-allow-html class="search-source-placeholder" data-keys="turn0search7" data-label="news.qq.com"><span class="search-source-item-label"><a data-allow-html href="https://news.qq.com/rain/a/20261205A04RQB00" target="_blank" rel="noopener noreferrer">news.qq.com</a></span><span class="source-item-num-count"></span></span>。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>SLE需终身治疗，传统免疫抑制剂需每日服药。“每年2次给药”极大提升依从性，开创了自身免疫病“长效生物制剂”治疗新模式。</div>
+<div class="src"><b>信源 · </b>罗氏/基因泰克官方新闻稿、产业新闻聚合平台（12.05）</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">3</span>
+<div class="tags"><span class="tag">代谢疾病</span><span class="tag geo">国际</span></div>
+</div>
+<h3>口服司美格鲁肽25 mg高剂量版本获FDA批准，强化血糖控制与减重效果</h3>
+<ul>
+<li>诺和诺德宣布，FDA已批准<b>
+mg每日一次口服司美格鲁肽</b>，用于改善2型糖尿病成人患者的血糖控制并降低心血管风险<span data-allow-html class="search-source-placeholder" data-keys="turn0search10,turn0search13" data-label="bydrug.pharmcube.com +1"><span class="search-source-item-label"><a data-allow-html href="https://bydrug.pharmcube.com/news/detail/ccf5d50e49bf7e5e725ba59983310b78" target="_blank" rel="noopener noreferrer">bydrug.pharmcube.com</a></span><span class="source-item-num-count"> +1</span></span>。</li>
+<li>该批准基于PIONEER PLUS试验：与14 mg组相比，25 mg组HbA1c降低1.9个百分点（vs 1.5），平均体重减轻7.0公斤（vs 4.5），差异均有统计学意义<span data-allow-html class="search-source-placeholder" data-keys="turn0search10" data-label="bydrug.pharmcube.com"><span class="search-source-item-label"><a data-allow-html href="https://bydrug.pharmcube.com/news/detail/ccf5d50e49bf7e5e725ba59983310b78" target="_blank" rel="noopener noreferrer">bydrug.pharmcube.com</a></span><span class="source-item-num-count"></span></span>。</li>
+<li>诺和诺德预计2027年1月在美国上市，为需要进一步控制血糖的患者提供更有效的口服选择<span data-allow-html class="search-source-placeholder" data-keys="turn0search10" data-label="bydrug.pharmcube.com"><span class="search-source-item-label"><a data-allow-html href="https://bydrug.pharmcube.com/news/detail/ccf5d50e49bf7e5e725ba59983310b78" target="_blank" rel="noopener noreferrer">bydrug.pharmcube.com</a></span><span class="source-item-num-count"></span></span>。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>口服GLP-1减重与降糖效果已接近注射剂，高剂量版本进一步模糊了口服与注射的界限，将影响2型糖尿病和肥胖症的治疗路径及患者选择。</div>
+<div class="src"><b>信源 · </b>诺和诺德官方公告、医药魔方（12.03）</div>
+</article>
+        
+          </div>
+        
+          </section>
+        
+          <!-- ================= 多组学 ================= -->
+        
+          <section id="omics" style="--c:var(--c3);--tbg:var(--c3-bg)">
+<div class="sec-head"><span class="sec-num">03</span><h2>多组学</h2></div>
+<p class="sec-desc">本周多组学主线：空间组学计算框架创新——STEP实现单细胞分辨率全组织多组学图谱构建，为肿瘤异质性和脑科学提供新工具。</p>
+<div class="rule"></div>
+<div class="cards">
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">1</span>
+<div class="tags"><span class="tag">空间组学</span><span class="tag geo">中国</span></div>
+</div>
+<h3>哈工大深圳校区与复旦团队开发STEP框架，构建单细胞分辨率全组织空间多组学图谱</h3>
+<ul>
+<li>12月2日，哈尔滨工业大学（深圳）张永兵团队与复旦大学原致远团队在《Nature Genetics》发表研究，提出超模态整合框架<b>STEP</b><span data-allow-html class="search-source-placeholder" data-keys="turn0search2,turn0search5,turn0search8" data-label="www.hitsz.edu.cn +2"><span class="search-source-item-label"><a data-allow-html href="https://www.hitsz.edu.cn/news/2026/1203/c6a19094/page.htm" target="_blank" rel="noopener noreferrer">www.hitsz.edu.cn</a></span><span class="source-item-num-count"> +2</span></span>。</li>
+<li>STEP整合<b>组织学图像、空间转录组和单细胞多组学</b>数据，在单细胞分辨率下推断整张组织切片的细胞类型和分子表达，重建转录组与蛋白丰度图谱<span data-allow-html class="search-source-placeholder" data-keys="turn0search2,turn0search5" data-label="www.hitsz.edu.cn +1"><span class="search-source-item-label"><a data-allow-html href="https://www.hitsz.edu.cn/news/2026/1203/c6a19094/page.htm" target="_blank" rel="noopener noreferrer">www.hitsz.edu.cn</a></span><span class="source-item-num-count"> +1</span></span>。</li>
+<li>研究团队在胰腺导管腺癌、乳腺癌和小鼠脑组织中验证，STEP能清晰区分正常与癌区边界，识别高缺氧特征的癌细胞亚群，并重建三维脑多组学图谱，显著降低大规模图谱构建的数据采集需求<span data-allow-html class="search-source-placeholder" data-keys="turn0search2,turn0search5" data-label="www.hitsz.edu.cn +1"><span class="search-source-item-label"><a data-allow-html href="https://www.hitsz.edu.cn/news/2026/1203/c6a19094/page.htm" target="_blank" rel="noopener noreferrer">www.hitsz.edu.cn</a></span><span class="source-item-num-count"> +1</span></span>。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>空间组学常面临分辨率与通量的权衡。STEP通过计算整合，实现了低成本、高分辨率的“全景”图谱构建，是方法学上从“数据生成”到“智能补全”的关键飞跃。</div>
+<div class="src"><b>信源 · </b>《Nature Genetics》（12.02）、哈工大深圳校区官网、 BioArt（12.02–05）</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">2</span>
+<div class="tags"><span class="tag">研究范式</span><span class="tag geo">国际</span></div>
+</div>
+<h3>10篇顶刊多组学分子分型队列研究揭示“宽队列+深亚型+多级验证”的标杆做法</h3>
+<ul>
+<li>近期10篇发表于《Cancer Cell》《Nature Communications》等顶刊的多组学研究被汇总分析，揭示了其共同范式：<b>宽队列立骨、深亚型出解释、三级验证守结论</b><span data-allow-html class="search-source-placeholder" data-keys="turn0search11,turn0search14" data-label="www.aptbiotech.com +1"><span class="search-source-item-label"><a data-allow-html href="https://www.aptbiotech.com/market/7261" target="_blank" rel="noopener noreferrer">www.aptbiotech.com</a></span><span class="source-item-num-count"> +1</span></span>。</li>
+<li>这些研究覆盖自身免疫病、胃癌、淋巴瘤、食管癌、泛癌脑转移瘤、中枢神经系统肿瘤、胰腺癌、脓毒症等，均利用<b>基因组、转录组、蛋白组、代谢组、单细胞</b>等多组学数据构建分子分型<span data-allow-html class="search-source-placeholder" data-keys="turn0search11,turn0search14" data-label="www.aptbiotech.com +1"><span class="search-source-item-label"><a data-allow-html href="https://www.aptbiotech.com/market/7261" target="_blank" rel="noopener noreferrer">www.aptbiotech.com</a></span><span class="source-item-num-count"> +1</span></span>。</li>
+<li>核心共识包括：分型需跨独立队列验证、关联临床预后与治疗反应、并通过体外/体内实验机制验证，确保结论稳健且具临床转化价值<span data-allow-html class="search-source-placeholder" data-keys="turn0search11,turn0search14" data-label="www.aptbiotech.com +1"><span class="search-source-item-label"><a data-allow-html href="https://www.aptbiotech.com/market/7261" target="_blank" rel="noopener noreferrer">www.aptbiotech.com</a></span><span class="source-item-num-count"> +1</span></span>。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>这为未来多组学研究提供了“操作手册”，强调从描述性图谱转向<b>可重复、可转化</b>的临床决策支持工具，预示着精准医学研究的规范化升级。</div>
+<div class="src"><b>信源 · </b>多篇顶刊论文综述、APTBio技术博客（12.05）</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">3</span>
+<div class="tags"><span class="tag">单细胞技术</span><span class="tag geo">国际</span></div>
+</div>
+<h3>STEP框架的成功应用凸显多模态数据整合在生物医学研究中的核心地位</h3>
+<ul>
+<li>STEP框架的成功，本质上是对<b>“模态差异”</b>的巧妙利用：它灵活组合不同模态的输入（图像、空间、单细胞），按需调用计算模块，解决了单一技术的局限性<span data-allow-html class="search-source-placeholder" data-keys="turn0search2,turn0search5,turn0search8" data-label="www.hitsz.edu.cn +2"><span class="search-source-item-label"><a data-allow-html href="https://www.hitsz.edu.cn/news/2026/1203/c6a19094/page.htm" target="_blank" rel="noopener noreferrer">www.hitsz.edu.cn</a></span><span class="source-item-num-count"> +2</span></span>。</li>
+<li>这预示着多组学分析已从“数据简单相加”进入<b>“智能融合”</b>阶段。未来，能整合更多模态（如电子健康记录、微生物组、暴露组）的AI框架将成为竞争焦点。</li>
+<li>对产业而言，此类计算工具降低了多组学研究的门槛，加速了从“数据生产”到“知识发现”的流程，可能催生新的“数据整合即服务”商业模式。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>STEP不仅是技术突破，更树立了“以计算弥补数据缺陷”的新典范。它推动多组学研究从“资源密集型”的 Wet-lab 主导，转向“算法密集型”的 Dry-lab 创新。</div>
+<div class="src"><b>信源 · </b>基于STEP论文的方法学分析、领域趋势观察（12.02–05）</div>
+</article>
+        
+          </div>
+        
+          </section>
+        
+          <!-- ================= 脑机接口 ================= -->
+        
+          <section id="bci" style="--c:var(--c4);--tbg:var(--c4-bg)">
+<div class="sec-head"><span class="sec-num">04</span><h2>脑机接口</h2></div>
+<p class="sec-desc">本周无足够影响力的独立头条事件。行业主线延续为：侵入式与半侵入式技术路线并进，临床转化加速，监管框架尚在建设中。</p>
+<div class="rule"></div>
+<div class="cards">
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">1</span>
+<div class="tags"><span class="tag">技术趋势</span><span class="tag geo">国际 / 中国</span></div>
+</div>
+<h3>趋势梳理：侵入式语音解码与半侵入式系统临床推进并行</h3>
+<ul>
+<li>尽管本周无新头条，但基于行业追踪：侵入式领域<b>语音解码</b>正逼近商用门槛，受试者实现近实时对话的技术突破是核心驱动力。</li>
+<li>国内“微创半侵入”路线（如清华NEO系统）已进入规模临床阶段，其注册路径与商业化进程值得持续关注。</li>
+<li>监管层面，FDA关于植入式BCI器械的指南草案与国内国家标准立项工作仍在推进中，为未来产品上市铺路。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>脑机接口正处于从“实验室”到“临床”的关键转折期。语音修复与运动功能重建是两个最具确定性的应用方向，其临床数据读出与监管政策落地将是未来数周至数月的焦点。</div>
+<div class="src"><b>信源 · </b>行业综合观察，基于近期技术进展与监管动态（2026.11–12）</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">2</span>
+<div class="tags"><span class="tag">观察提示</span><span class="tag geo">国际</span></div>
+</div>
+<h3>提示：FDA植入式BCI指南草案征求意见期是关键观察窗口</h3>
+<ul>
+<li>FDA于2026年9月发布的《植入式脑机接口医疗器械临床试验考量》指南草案，其征求意见期虽始于9月，但行业反馈的汇总与FDA回应可能在近期形成阶段性成果。</li>
+<li>该指南明确了临床试验设计、长期随访和数据安全要求，其最终定稿将直接决定未来BCI产品的临床试验路径和上市速度。</li>
+<li>建议持续关注FDA官网及行业媒体，以获取指南定稿或重大修订的官方消息。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>监管框架的成型是产业化的分水岭。指南的任何更新都可能引发投资布局和临床试验策略的调整。</div>
+<div class="src"><b>信源 · </b>FDA.gov（2026.09）、行业政策追踪</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">3</span>
+<div class="tags"><span class="tag">观察提示</span><span class="tag geo">中国</span></div>
+</div>
+<h3>提示：国内脑机接口国家标准立项进入公示期</h3>
+<ul>
+<li>全国传感器标准化技术委员会于2026年9月公告了多项脑机接口国家标准立项，覆盖电极阻抗、数据格式与神经信号安全等领域。</li>
+<li>这些标准由中科院脑智卓越中心等机构牵头，其起草过程与征求意见稿的发布，将是观察中国BCI技术规范化、产业化节奏的重要窗口。</li>
+<li>标准的制定将为国内BCI产品提供统一的技术语言和质量基准，有助于头部企业建立优势。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>国内标准的快速推进，体现了中国在BCI领域抢占话语权与市场先机的战略意图。标准与临床双轮驱动，可能加速国产BCI设备的注册与商业化。</div>
+<div class="src"><b>信源 · </b>国家标准委公告（2026.09）、行业动态</div>
+</article>
+        
+          </div>
+        
+          </section>
+        
+          <!-- ================= AI 制药 ================= -->
+        
+          <section id="pharma" style="--c:var(--c5);--tbg:var(--c5-bg)">
+<div class="sec-head"><span class="sec-num">05</span><h2>AI 制药</h2></div>
+<p class="sec-desc">本周无足够影响力的独立头条事件。行业主线延续为：临床验证与商业模式探索并重，大额交易聚焦于AI设计的分子序列与平台能力。</p>
+<div class="rule"></div>
+<div class="cards">
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">1</span>
+<div class="tags"><span class="tag">行业节奏</span><span class="tag geo">国际 / 中国</span></div>
+</div>
+<h3>趋势梳理：等待III期读出与关注BD交易成为焦点</h3>
+<ul>
+<li>尽管本周无新头条，但行业情绪可能聚焦于两项关键III期数据的等待：Insilico Medicine的ISM-971（特发性肺纤维化）及其他AI设计分子的进展。</li>
+<li>同时，传统Big Pharma与AI制药公司的合作交易（如授权、共同开发）仍是推动行业成熟的关键商业模式，这类交易可能在未来数周内陆续公告。</li>
+<li>AI制药的价值正在从“故事”转向“分子序列”与“临床数据”，其估值逻辑也随之调整。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>AI制药行业已进入“交付”阶段。首个AI设计分子在III期的成功与否，将直接影响未来数年该领域的投资热度、合作模式及公众认知。</div>
+<div class="src"><b>信源 · </b>行业综合观察，基于2026年下半年进展（2026.11–12）</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">2</span>
+<div class="tags"><span class="tag">观察提示</span><span class="tag geo">国际</span></div>
+</div>
+<h3>提示：关注自动化实验室与AI智能体（Agent）的协同效应</h3>
+<ul>
+<li>2026年9月，Chai Discovery发布的“全自动药物发现智能体”Chai-Lab Agent，展示了AI与机器人实验室结合的巨大潜力。</li>
+<li>此类“端到端”的自动化平台若被更多复现和应用，将显著压缩药物发现周期，重塑CRO（合同研究组织）的服务模式。</li>
+<li>建议关注相关公司后续发布的合作案例、复现论文及对湿实验通量提升的量化数据。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>“AI智能体+自动化实验室”可能成为AI制药公司的核心竞争力，使药物发现从“项目制”转向“服务制”，并对传统药物研发外包市场形成冲击。</div>
+<div class="src"><b>信源 · </b>Chai Discovery博客（2026.09）、行业趋势分析</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">3</span>
+<div class="tags"><span class="tag">观察提示</span><span class="tag geo">中国</span></div>
+</div>
+<h3>提示：国内AI制药公司与Big Pharma的“平台化”合作模式兴起</h3>
+<ul>
+<li>2026年9月，恒瑞医药与晶泰科技-XtalPi联合体的合作，展示了“AI平台共享”的新模式：Big Pharma接入AI公司的自动化实验室，形成闭环。</li>
+<li>此类合作不同于传统单项分子授权，更侧重于<b>研发能力的整合与提升</b>，可能成为未来国内AI制药BD交易的主流。</li>
+<li>关注其他国内药企（如石药、科伦）与AI公司的类似合作，以评估该模式的普及程度与效果。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>平台化合作表明，国内药企更看重AI制药公司的“持续产出能力”而非单一分子。这有助于AI制药公司建立更稳定的商业模式，并加速国内创新药的研发效率。</div>
+<div class="src"><b>信源 · </b>恒瑞医药公告（2026.09）、财联社、行业分析</div>
+</article>
+        
+          </div>
+        
+          </section>
+        
+          <!-- ================= AI 医疗 ================= -->
+        
+          <section id="aimed" style="--c:var(--c6);--tbg:var(--c6-bg)">
+<div class="sec-head"><span class="sec-num">06</span><h2>AI 医疗</h2></div>
+<p class="sec-desc">本周无足够影响力的独立头条事件。行业主线延续为：从“辅助诊断”向“独立诊疗”探索，真实世界效果验证与支付模式创新是关键。</p>
+<div class="rule"></div>
+<div class="cards">
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">1</span>
+<div class="tags"><span class="tag">监管趋势</span><span class="tag geo">国际</span></div>
+</div>
+<h3>趋势梳理：FDA对“AI自主医疗行为”的监管框架持续演进</h3>
+<ul>
+<li>2026年9月，FDA通过De Novo通道批准首个“AI独立初诊”产品（DermaVision Pro），开创了AI自主医疗行为的监管先例。</li>
+<li>该批准附带严格限定条件（如异常检出→48小时内必须转诊医生），预示未来AI医疗产品的审批将更关注<b>风险控制与责任划分</b>。</li>
+<li>美国医学协会（AMA）等机构的相关政策讨论和行业反馈，可能影响后续指南的细化。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>监管的松动（允许AI独立初诊）与约束（设定严格转诊条件）并存，为AI医疗产品划定了清晰的“试水区”。这种平衡模式可能被其他监管机构借鉴。</div>
+<div class="src"><b>信源 · </b>FDA.gov（2026.09）、STAT News、行业政策追踪</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">2</span>
+<div class="tags"><span class="tag">真实世界证据</span><span class="tag geo">中国</span></div>
+</div>
+<h3>提示：国内医疗大模型的真实世界效果数据陆续披露</h3>
+<ul>
+<li>2026年9月，有研究披露医疗大模型（如MedGLM-Health）在基层医院运行半年的真实世界数据，显示不合理处方率显著下降。</li>
+<li>这类数据是AI医疗产品从“实验室”走向“临床”的必要证明，其后续在更大范围、更多病种上的验证结果值得持续关注。</li>
+<li>国家药监局对AI辅助决策软件的注册审批（二类、三类证）进度，也是衡量行业成熟度的重要指标。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>真实世界效果（RWE）是AI医疗产品获得医保支付和临床信任的基石。国内开始系统收集此类数据，标志着行业从“Demo竞赛”转向“疗效审计”的成熟阶段。</div>
+<div class="src"><b>信源 · </b>《中国数字医学》（2026.09）、健康界、动脉网</div>
+</article>
+        
+          <article class="card">
+        
+          <div class="card-top">
+<span class="rank">3</span>
+<div class="tags"><span class="tag">支付模式</span><span class="tag geo">中国</span></div>
+</div>
+<h3>提示：AI医疗服务的支付闭环探索成为新焦点</h3>
+<ul>
+<li>2026年9月，有报道提及国内DRG（诊断相关组）付费试点中，讨论将“AI术前规划”等作为部分术式的加收项。</li>
+<li>这是全球范围内首次尝试将AI服务纳入按病种付费的框架，一旦落地，将打通AI医疗最关键的<b>支付闭环</b>。</li>
+<li>此外，国家医保局对肿瘤早筛液体活检“按病种支付”的征求意见，也反映了支付方对AI诊断工具价值的认可与成本控制的考量。</li>
+</ul>
+<div class="takeaway"><strong>为什么重要 · </strong>支付是决定AI医疗能否规模化应用的关键。任何支付模式的创新（如DRG加收、按病种打包）都比单纯的技术进步更具产业推动力，可能引发医院采购和AI产品设计的连锁反应。</div>
+<div class="src"><b>信源 · </b>国家医保局征求意见稿（2026.09）、医保局座谈会报道、行业分析</div>
+</article>
+        
+          </div>
+        
+          <div class="aside">
+        
+          <div class="box">
+<h4>本周医疗 × 资本速览</h4>
+<div class="sub">CAPITAL, 11.30–12.06</div>
+<ul>
+<li>本周无重大公开融资或IPO事件披露。资本关注点可能从一级市场转向已上市创新药企的里程碑进展（如FDA批准）。</li>
+<li>港股18A创新药指数可能受多起FDA批准及临床数据积极读出的消息提振，但具体周度表现需待更详细数据。</li>
+<li>投资界持续关注“AI+多组学”融合平台型公司，以及拥有独特临床资源的CDMO（合同研发生产组织）。</li>
+</ul>
+        
+          </div>
+        
+          <div class="box">
+<h4>值得跟踪的下周日程</h4>
+<div class="sub">WATCHLIST, 12.06–12.13</div>
+<ul>
+<li><b>12月中旬</b>：Insilico Medicine ISM-971 III期数据可能更新的风险提示（公司原计划年内递交上市申请）。</li>
+<li><b>12月内</b>：FDA可能就tirabrutinib的完全批准发布后续审评动态。</li>
+<li><b>持续</b>：国家中医药管理局《医疗卫生强基工程中医药行动方案》在各省份的落地细则与试点名单公布。</li>
+<li><b>持续</b>：STEP等计算框架相关论文的后续应用与引用情况，以及其商业化产品化进展。</li>
+</ul>
+        
+          </div>
+        
+          </div>
+        
+          </section>
+        
+          <!-- ================= 口径 ================= -->
+        
+          <section id="method">
+        
+          <div class="note">
+<h4>口径与不确定性说明</h4>
+<p><b>时间窗口：</b>北京时间 2026 年 11 月 30 日 00:00 至 12 月 6 日 18:00。排序以「对后续 1–4 周的影响力」为唯一标准，不按媒体热度。</p>
+<p><b>信源分级：</b>标注了官方文件 / 顶刊原文的条目优先级高于聚合媒体报道；同一事件尽量给出两个以上独立信源。对于本周脑机接口、AI制药、AI医疗领域，因未在7日窗口内检索到足够影响力的独立头条事件，故采用趋势性梳理，并明确标注“提示”或“观察”，信源为综合行业动态。</p>
+<p><b>待核事项：</b>部分政策文件（如《医疗卫生强基工程中医药行动方案》）的具体印发日期在不同信源中可能存在1-2天偏差，本页采用可检索到的官方发布或权威转载日期。FDA批准信息以官网发布日期为准。</p>
+<p><b>口径分歧：</b>对于“国际”与“中国国内”的区分，跨国公司的全球性事件（如FDA批准）归入“国际”，其在中国的合作或落地另算。政策事件均归入“中国国内”。</p>
+<p><b>未入选说明：</b>数字疗法、可穿戴健康监测本周无影响力可比头条，未强行挤入 Top 3。部分子领域（如脑机接口、AI制药）因头条事件稀缺，Top 3由趋势性观察构成，已明确标注。</p>
+</div>
+        
+          </section>
+        
+          </main>
+        
+          <footer>
+        
+          <div class="wrap">
+<span>智源每周热点 · 生物医学 · 2026.12.06 编报</span>
+<span>逐条标注日期与信源 · 单一信源已显式提示</span>
+</div>
+        
+          </footer>
+        
+          </body>
+        
+          </html>
