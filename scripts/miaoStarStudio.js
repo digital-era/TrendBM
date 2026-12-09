@@ -1,0 +1,1686 @@
+// ============================================================
+//  miaoStarStudio.js
+//  MiaoStar (喵星) · 对话节点多模态 Agent 工作台（画册 / 声音 / 视频）
+//  设计特色：
+//    · 延续北极星暗黑星辰 + 羊皮纸金美学，玻璃拟态沉浸工作台
+//    · 零 API Key 网页大模型桥接 + 预留 setAutoRunner() 全自动管线接口
+//    · 行业最佳实践：SVG交互画册 / JSON剧本+WebAudio双声道合成 / Canvas时间轴+MediaRecorder导出视频
+// ============================================================
+(function () {
+    'use strict';
+
+    const DEFAULT_LLM_SITES = [
+        { label: 'DeepSeek',      url: 'https://chat.deepseek.com/' },
+        { label: 'KIMI',          url: 'https://www.kimi.ai/' },
+        { label: '智谱清言',      url: 'https://chatglm.cn/' },
+        { label: '通义千问',      url: 'https://chat.qwen.ai/' },
+        { label: '豆包',          url: 'https://www.doubao.com/chat' },
+        { label: 'ChatGPT',       url: 'https://chatgpt.com/' },
+        { label: 'Claude',        url: 'https://claude.ai/new' },
+        { label: 'Gemini',        url: 'https://aistudio.google.com/' },
+        { label: 'Grok (xAI)',    url: 'https://grok.com/' },
+        { label: 'Perplexity',    url: 'https://www.perplexity.ai/' },
+        { label: '自定义 URL...', url: 'custom' }
+    ];
+
+    const FORMAT_META = {
+        album: {
+            key: 'album',
+            icon: '🎨',
+            label: { 'zh-CN': '星际画册', 'en': 'Visual Album' },
+            desc:  { 'zh-CN': 'SVG 概念插画 · 交互式叙事翻页网页', 'en': 'Bespoke SVG art · Interactive storybook' },
+            styles: [
+                { id: 'cosmos',    zh: '星辰哲思（暗金+青蓝）', en: 'Cosmic Gold & Cyan' },
+                { id: 'parchment', zh: '古典手稿（羊皮纸+墨金）', en: 'Classic Parchment' },
+                { id: 'bauhaus',   zh: '极简几何（高对比包豪斯）', en: 'Minimal Bauhaus' }
+            ]
+        },
+        audio: {
+            key: 'audio',
+            icon: '🎙️',
+            label: { 'zh-CN': '有声漫谈', 'en': 'Audio Cast' },
+            desc:  { 'zh-CN': '导演脚本 · 多声线语音+氛围音景合成', 'en': 'Director script · Multi-voice + Ambient synth' },
+            styles: [
+                { id: 'dialogue',  zh: '双人深度漫谈（主持+大师）', en: 'Dual-Host Dialogue' },
+                { id: 'monologue', zh: '大师深夜独白（沉浸叙事）',   en: 'Master Monologue' },
+                { id: 'brief',     zh: '3分钟高密度洞察速递',       en: '3-Min Insight Brief' },
+                { id: 'original',  zh: '原文朗读',                   en: 'Read Original' }
+            ]
+        },
+        video: {
+            key: 'video',
+            icon: '🎬',
+            label: { 'zh-CN': 'HTML 视频', 'en': 'HTML Video' },
+            desc:  { 'zh-CN': 'Canvas 时间轴动效 · 支持直接导出 .mp4/.webm', 'en': 'Canvas timeline · Export .mp4/.webm directly' },
+            styles: [
+                { id: '45s', zh: '45秒 · 概念可视化短片（4分镜）', en: '45s · Concept Short (4 Scenes)' },
+                { id: '75s', zh: '75秒 · 深度推演纪录短片（6分镜）', en: '75s · Deep Essay Film (6 Scenes)' },
+                { id: '30s', zh: '30秒 · 高燃金句动力学卡片',       en: '30s · Kinetic Quote Reel' }
+            ]
+        }
+    };
+
+    let overlayEl = null;
+    let els = {};
+    let currentCtx = null;           // { nodeId, question, answer, leaderInfo, lang }
+    let activeFormat = 'album';      // 'album' | 'audio' | 'video'
+    let currentPrompt = '';
+    let autoRunnerFn = null;         // 未来自动化生成管线钩子
+    let isRunningAuto = false;
+    let prevBodyOverflow = '';
+    let inputDebounce = null;
+
+    // 节点级草稿记忆（同一会话切换画册/声音/视频不丢失已粘贴内容）
+    const nodeDraftCache = new Map();
+
+    // --------------------------------------------------------
+    // 基础工具函数
+    // --------------------------------------------------------
+    function getLang() {
+        return (currentCtx && currentCtx.lang) || window.currentLang || 'zh-CN';
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeFilename(name) {
+        return String(name || 'MiaoStar').replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '') || 'MiaoStar';
+    }
+
+    function sanitizeHttpUrl(rawUrl) {
+        const u = String(rawUrl || '').trim();
+        if (!u) return '';
+        if (/^(javascript|data|vbscript):/i.test(u)) return '';
+        if (/^https?:\/\//i.test(u)) return u;
+        if (/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(u) || /^localhost[:/]/i.test(u)) return 'https://' + u;
+        return '';
+    }
+
+    async function copyTextReliable(text) {
+        if (!text) return false;
+        if (navigator.clipboard && window.isSecureContext) {
+            try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+        }
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+            document.body.appendChild(ta);
+            ta.focus(); ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return !!ok;
+        } catch (e) { return false; }
+    }
+
+    function isHtmlReportMode(ctx) {
+        if (!ctx) return false;
+        if (ctx.sourceType === 'html' || ctx.htmlContent || ctx.htmlUrl || ctx.reportTitle) return true;
+        // 若既没有提问也没有对话人物，也按报告/文本模式兜底兼容
+        return !ctx.question && !(ctx.leaderInfo && ctx.leaderInfo.name);
+    }
+
+    function extractTextFromHtmlReport(htmlStr) {
+        const raw = String(htmlStr || '').trim();
+        if (!raw) return { docTitle: '', text: '' };
+        try {
+            const doc = new DOMParser().parseFromString(raw, 'text/html');
+            const docTitle = (doc.querySelector('title')?.textContent || '').trim();
+            const body = doc.body;
+            if (!body) return { docTitle, text: raw };
+
+            body.querySelectorAll('script, style, noscript, svg, iframe, button').forEach((n) => n.remove());
+            body.querySelectorAll('table').forEach((tbl) => {
+                const lines = [];
+                tbl.querySelectorAll('tr').forEach((tr, idx) => {
+                    const cells = Array.from(tr.querySelectorAll('th, td')).map((td) =>
+                        td.textContent.replace(/\s+/g, ' ').trim()
+                    );
+                    if (cells.length) {
+                        lines.push('| ' + cells.join(' | ') + ' |');
+                        if (idx === 0) lines.push('| ' + cells.map(() => '---').join(' | ') + ' |');
+                    }
+                });
+                const pre = doc.createElement('div');
+                pre.textContent = '\n' + lines.join('\n') + '\n';
+                tbl.replaceWith(pre);
+            });
+            body.querySelectorAll('h1, h2, h3, h4, p, li, section, article').forEach((el) => {
+                el.insertAdjacentText('beforebegin', '\n');
+                el.insertAdjacentText('afterend', '\n');
+            });
+
+            const text = (body.textContent || '')
+                .replace(/\u00a0/g, ' ')
+                .replace(/[ \t]+\n/g, '\n')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+            return { docTitle, text };
+        } catch (e) {
+            return { docTitle: '', text: raw };
+        }
+    }
+
+   function quickHash(str) {
+        const s = String(str || '');
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+            h ^= s.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36);
+    }
+
+    function getCacheKey(fmt) {
+        if (!currentCtx) return 'default::' + (fmt || activeFormat);
+        const explicitId = currentCtx.nodeId || currentCtx.reportKey || currentCtx.fileName || currentCtx.htmlUrl || '';
+        const subject = (currentCtx.leaderInfo && currentCtx.leaderInfo.name) || currentCtx.subjectName || '';
+        const bodyFull = String(currentCtx.answer || currentCtx.htmlContent || '');
+        const rawSig = (currentCtx.question || '') + '|' + bodyFull + '|' + (currentCtx.reportTitle || '');
+        const contentSig = rawSig !== '||' ? (bodyFull.length + '_' + quickHash(rawSig)) : '';
+
+        const prefix = [explicitId, subject, contentSig].filter(Boolean).join('::') || 'default';
+        return prefix + '::' + (fmt || activeFormat);
+    }
+
+    function extractHtmlDocument(rawInput) {
+        let text = String(rawInput || '').trim();
+        if (!text) return '';
+        text = text.replace(/^```(?:html|htm)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+        const startIdx = text.search(/<!DOCTYPE\s+html|<html[\s>]/i);
+        if (startIdx >= 0) {
+            const endIdx = text.toLowerCase().lastIndexOf('</html>');
+            return endIdx > startIdx ? text.slice(startIdx, endIdx + 7) : (text.slice(startIdx) + '\n</html>');
+        }
+        return '';
+    }
+
+    function injectDarkScrollbarPatch(htmlStr, format) {
+        let html = String(htmlStr || '');
+        if (!html) return '';
+        const extraLayout = format === 'video'
+            ? 'html,body{box-sizing:border-box;max-width:100%;overflow-x:hidden;}'
+            : 'html,body{box-sizing:border-box;max-width:100%;}';
+        const patch = '<style>'
+            + ':root{color-scheme:dark;}'
+            + extraLayout
+            + '*{scrollbar-width:thin;scrollbar-color:rgba(139,152,165,.30) transparent;}'
+            + '::-webkit-scrollbar{width:5px;height:5px;}'
+            + '::-webkit-scrollbar-track{background:transparent;}'
+            + '::-webkit-scrollbar-thumb{background:rgba(139,152,165,.30);border-radius:999px;}'
+            + '::-webkit-scrollbar-thumb:hover{background:rgba(0,229,255,.55);}'
+            + '</style>';
+        if (/<\/head>/i.test(html)) {
+            return html.replace(/<\/head>/i, patch + '</head>');
+        }
+        if (/<body[^>]*>/i.test(html)) {
+            return html.replace(/<body([^>]*)>/i, patch + '<body$1>');
+        }
+        return patch + html;
+    }
+
+    function extractJsonPayload(rawInput) {
+        let text = String(rawInput || '').trim();
+        if (!text) return null;
+        const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fenceMatch && fenceMatch[1]) text = fenceMatch[1].trim();
+        const firstBrace = text.indexOf('{');
+        const lastBrace = text.lastIndexOf('}');
+        if (firstBrace >= 0 && lastBrace > firstBrace) {
+            try { return JSON.parse(text.slice(firstBrace, lastBrace + 1)); } catch (e) {}
+        }
+        try { return JSON.parse(text); } catch (e) { return null; }
+    }
+
+
+    // --------------------------------------------------------
+    // 原文朗读：文本清洗与切片 + 自动生成播放器剧本 JSON
+    // --------------------------------------------------------
+    function cleanTextForMiaoStarTTS(rawText) {
+        return String(rawText || '')
+            .replace(/```[\s\S]*?```/g, ' ')
+            .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+            .replace(/\$[^$\n]+\$/g, ' ')
+            .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+            .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+            .replace(/`([^`]+)`/g, '$1')
+            .replace(/\|/g, '，')
+            .replace(/^[\s:：\-]+$/gm, ' ')
+            .replace(/[#>*_~]+/g, ' ')
+            .replace(/https?:\/\/\S+/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function splitTextForMiaoStarTTS(rawText, maxLen = 140) {
+        const clean = cleanTextForMiaoStarTTS(rawText);
+        if (!clean) return [];
+        const parts = clean.match(/[^。！？.!?;；\n]+[。！？.!?;；]?/g) || [clean];
+        const chunks = [];
+        let buf = '';
+        for (const seg of parts) {
+            if ((buf + seg).length > maxLen && buf) {
+                chunks.push(buf.trim());
+                buf = seg;
+            } else {
+                buf += seg;
+            }
+        }
+        if (buf.trim()) chunks.push(buf.trim());
+        return chunks;
+    }
+
+    function buildOriginalAudioScript(ctx) {
+        const c = ctx || {};
+        const leader = c.leaderInfo || {};
+        const htmlMode = typeof isHtmlReportMode === 'function'
+            ? isHtmlReportMode(c)
+            : !!(c.sourceType === 'html' || c.htmlContent || c.htmlUrl || c.reportTitle || (!c.question && !leader.name));
+
+        const segments = [];
+
+        if (htmlMode) {
+            const masterName = c.subjectName || c.categoryLabel || '报告播报';
+            let reportTitle = c.reportTitle || c.fileName || masterName;
+
+            if (c.htmlContent) {
+                try {
+                    const doc = new DOMParser().parseFromString(String(c.htmlContent), 'text/html');
+                    const docTitle = (doc.querySelector('title')?.textContent || '').trim();
+                    if (!c.reportTitle && docTitle) reportTitle = docTitle;
+
+                    if (doc.body) {
+                        doc.body.querySelectorAll('script, style, noscript, svg, iframe, button').forEach(n => n.remove());
+                        const blocks = Array.from(doc.body.querySelectorAll('h1, h2, h3, h4, p, li, blockquote, tr'));
+                        const filtered = blocks.filter(node => {
+                            if (node.closest && node.closest('pre')) return false;
+                            const parentBlk = node.parentElement ? node.parentElement.closest('blockquote, li') : null;
+                            return !parentBlk || parentBlk === node;
+                        });
+
+                        let curHeading = reportTitle;
+                        filtered.forEach(node => {
+                            const tag = node.tagName;
+                            if (/^H[1-4]$/.test(tag)) {
+                                const hTxt = cleanTextForMiaoStarTTS(node.textContent);
+                                if (hTxt) {
+                                    curHeading = hTxt.slice(0, 28);
+                                    splitTextForMiaoStarTTS(hTxt).forEach(chunk => {
+                                        segments.push({
+                                            speaker: masterName,
+                                            role: 'master',
+                                            rate: 1.0,
+                                            pauseMs: 360,
+                                            visualCue: curHeading,
+                                            text: chunk
+                                        });
+                                    });
+                                }
+                                return;
+                            }
+
+                            let rawBlockText = '';
+                            if (tag === 'TR') {
+                                rawBlockText = Array.from(node.querySelectorAll('th, td'))
+                                    .map(td => td.textContent.replace(/\s+/g, ' ').trim())
+                                    .filter(Boolean)
+                                    .join('，');
+                            } else {
+                                rawBlockText = node.textContent || '';
+                            }
+                            splitTextForMiaoStarTTS(rawBlockText).forEach(chunk => {
+                                segments.push({
+                                    speaker: masterName,
+                                    role: 'master',
+                                    rate: 1.0,
+                                    pauseMs: 260,
+                                    visualCue: curHeading,
+                                    text: chunk
+                                });
+                            });
+                        });
+                    }
+                } catch (e) {}
+            }
+
+            // 若无 htmlContent 或 DOM 未提取到段落，兜底使用 answer 文本
+            if (segments.length === 0 && c.answer) {
+                splitTextForMiaoStarTTS(c.answer).forEach(chunk => {
+                    segments.push({
+                        speaker: masterName,
+                        role: 'master',
+                        rate: 1.0,
+                        pauseMs: 260,
+                        visualCue: reportTitle.slice(0, 28),
+                        text: chunk
+                    });
+                });
+            }
+
+            return {
+                title: reportTitle + ' · 原文朗读',
+                subtitle: [c.categoryLabel, c.dateStr].filter(Boolean).join(' · ') || 'HTML 报告原文朗读',
+                bgmMood: 'cosmos',
+                isOriginalMode: true,
+                hideHostVoice: true,
+                masterLabel: '大师声线:',
+                segments
+            };
+        }
+
+        // 问答对话模式：先用户声线读提问，再大师声线读回答
+        const masterName = leader.name || 'North Star';
+        const qChunks = splitTextForMiaoStarTTS(c.question || '');
+        qChunks.forEach((chunk, idx) => {
+            segments.push({
+                speaker: '用户提问',
+                role: 'host',
+                rate: 1.0,
+                pauseMs: idx === qChunks.length - 1 ? 550 : 240,
+                visualCue: '用户提问',
+                text: chunk
+            });
+        });
+
+        const aChunks = splitTextForMiaoStarTTS(c.answer || '');
+        aChunks.forEach(chunk => {
+            segments.push({
+                speaker: masterName,
+                role: 'master',
+                rate: 1.0,
+                pauseMs: 260,
+                visualCue: masterName + ' · 原文解答',
+                text: chunk
+            });
+        });
+
+        return {
+            title: masterName + ' · 对话原文朗读',
+            subtitle: String(c.question || '').replace(/\s+/g, ' ').slice(0, 60),
+            bgmMood: 'cosmos',
+            isOriginalMode: true,
+            hideHostVoice: qChunks.length === 0,
+            hostLabel: '用户声线:',
+            masterLabel: '大师声线:',
+            syncCanvasUserVoice: true,
+            segments
+        };
+    }
+
+    // --------------------------------------------------------
+    // 行业最佳实践 Prompt 构建引擎（画册 / 声音 / 视频）
+    // --------------------------------------------------------
+    function buildMiaoStarPrompt(format, styleId, ctx) {
+        const c = ctx || {};
+        const leader = c.leaderInfo || {};
+        const name = leader.name || c.subjectName || c.categoryLabel || 'North Star';
+        const field = leader.field || '';
+        const question = c.question || '（用户探索对话）';
+
+        // 判断是否为 HTML 报告模式（兼容缺少 question / leaderInfo 等原画布参数的情况）
+        const htmlMode = (typeof isHtmlReportMode === 'function')
+            ? isHtmlReportMode(c)
+            : !!(c.sourceType === 'html' || c.htmlContent || c.htmlUrl || c.reportTitle || (!c.question && !leader.name));
+
+        // 优先取已提取的 answer；若仅传入 htmlContent，则在此兜底提取正文
+        let answer = String(c.answer || '').trim();
+        let extractedTitle = '';
+        if (!answer && c.htmlContent) {
+            if (typeof extractTextFromHtmlReport === 'function') {
+                const parsed = extractTextFromHtmlReport(c.htmlContent);
+                answer = parsed.text || '';
+                extractedTitle = parsed.docTitle || '';
+            } else {
+                try {
+                    const doc = new DOMParser().parseFromString(String(c.htmlContent), 'text/html');
+                    extractedTitle = (doc.querySelector('title')?.textContent || '').trim();
+                    if (doc.body) {
+                        doc.body.querySelectorAll('script, style, noscript, svg, iframe, button').forEach((n) => n.remove());
+                        answer = (doc.body.textContent || '')
+                            .replace(/\u00a0/g, ' ')
+                            .replace(/[ \t]+\n/g, '\n')
+                            .replace(/\n{3,}/g, '\n\n')
+                            .trim();
+                    }
+                } catch (e) {
+                    answer = String(c.htmlContent);
+                }
+            }
+        }
+
+        // 安全截断，防止超长 HTML 正文撑爆大模型输入框或剪贴板
+        const MAX_CHARS = 45000;
+        if (answer.length > MAX_CHARS) {
+            answer = answer.slice(0, MAX_CHARS) + '\n\n...(后略，以上为报告核心主体内容)';
+        }
+
+        const sourceBlock = htmlMode
+            ? [
+                '【HTML 报告灵感素材】',
+                c.categoryLabel ? ('- 所属栏目：' + c.categoryLabel) : '',
+                '- 报告主题：' + (c.reportTitle || extractedTitle || c.fileName || name),
+                c.dateStr ? ('- 报告日期：' + c.dateStr) : '',
+                '- 报告提纯正文：',
+                answer || '（暂无正文内容）'
+            ].filter(Boolean).join('\n')
+            : [
+                '【对话灵感素材】',
+                '- 对话人物：' + name + (field ? ('（领域：' + field + '）') : ''),
+                '- 用户提问：' + question,
+                '- 大师洞察全文：',
+                answer
+            ].join('\n');
+
+        // 1. 画册 Prompt：自包含 SVG 概念插画 + 叙事跨页 HTML
+        if (format === 'album') {
+            const paletteMap = {
+                cosmos:    '主背景 #0b111e 深空蓝黑，辅色 #16202a，强调色 #c5a059 典雅星金与 #00E5FF 极光青，正文 #e7e9ea',
+                parchment: '主背景 #120e0a 深褐夜幕，卡片 #f4ecd8 羊皮纸质感配 #2c1e12 深棕墨字，星金 #c5a059 点缀',
+                bauhaus:   '主背景 #0d0f14，极简几何色块 #FFD700、#00E5FF、#ff5e5b，大留白瑞士网格排版'
+            };
+            const paletteDesc = paletteMap[styleId] || paletteMap.cosmos;
+
+            return [
+                '# 角色与任务：星际视觉叙事画册导演',
+                '请将下方' + (htmlMode ? '这份「深度分析报告」' : '这段「用户与大师的对话」') + '提炼并设计为一部 **5–7 页的交互式视觉叙事画册（Single-File HTML5 Storybook）**，帮助读者瞬间直观理解其中的核心洞见。',
+                '',
+                sourceBlock,
+                '',
+                '## 行业最佳实践与技术铁律',
+                '1. **叙事弧线（非平铺摘要）**：严格按「封面（隐喻主标题）→ ' + (htmlMode ? '核心议题/背景' : '核心困境/提问') + ' → 3–4 个递进视觉跨页（每页只讲透 1 个核心洞见）→ 终章思考金句」编排；',
+                '2. **零外部图片依赖 · 定制矢量概念插画**：每一页都必须配备一段**量身定制的精美内联 `<svg>` 概念插画/信息图**（如因果漏斗、冰山剖面、树搜索路径、双曲线对比、粒子星轨等），带柔和 CSS 微动效，禁止使用占位符或外部图片链接；',
+                '3. **视觉美学**：' + paletteDesc + '。字号层次分明，克制文字密度（每页正文 ≤ 90 字），留白充足；',
+                '4. **流畅交互**：单屏一页（`100vw x 100vh`，禁止整页竖向滚动溢出版面），内置**左右翻页按钮、键盘 `← / →` 切换、底部页码进度条、以及右上角全屏按钮**；',
+                '5. **输出格式**：**直接输出完整可运行的纯正 HTML 代码**（以 `<!DOCTYPE html>` 开头，`</html>` 结尾），不要附带解释文字。'
+            ].join('\n');
+        }
+
+        // 2. 声音 Prompt：结构化有声导演剧本 JSON（由内置双引擎播放器精准合成）
+        if (format === 'audio') {
+            const modeGuide = styleId === 'monologue'
+                ? (htmlMode
+                    ? '采用「首席分析师第一人称深夜独白」形式：先点出报告核心议题，再娓娓道来拆解底层逻辑，最后留出一个耐人寻味的思想余韵。'
+                    : '采用「大师第一人称深夜独白」形式：先共情用户提问，再娓娓道来拆解底层逻辑，最后留出一个耐人寻味的思想余韵。')
+                : (styleId === 'brief'
+                    ? '采用「3分钟高密度洞察速递」形式：干脆利落、金句频出，4–6 段直击核心。'
+                    : (htmlMode
+                        ? '采用「双人深度漫谈（Host 主持人 + Master 主讲专家）」形式：主持人先抛出核心看点与困惑追问，主讲专家结合报告层层剖析并穿插类比，最后主持人提炼收束，节奏自然有呼吸感。'
+                        : '采用「双人深度漫谈（Host 主持人 + Master 大师）」形式：主持人先抛出困惑与追问，大师层层剖析并穿插类比，最后主持人提炼收束，节奏自然有呼吸感。'));
+
+            return [
+                '# 角色与任务：有声思想电台导演',
+                '请将下方' + (htmlMode ? '报告' : '对话') + '改编为一段适合**闭眼聆听、画面感极强**的音频剧本。',
+                modeGuide,
+                '',
+                sourceBlock,
+                '',
+                '## 声音剧本写作铁律（适配语音合成最佳体验）',
+                '1. **彻底口语化**：把书面长难句拆成适合朗读的短句（每句 15–35 字），多用自然停顿、设问和具象比喻；**`text` 字段内严禁出现 Markdown 符号（如 `**`、`#`、`*`、反引号、URL 或 `[1]` 等）**，括号内容请转化为自然口语；',
+                '2. **声线与节奏控制**：每段（`segments`）控制在 40–110 字，合理设置 `rate`（0.9–1.15）、`pitch`（0.9–1.15）与段后停顿 `pauseMs`（400–1200），共 6–10 段；',
+                '3. **视觉提示词**：为每段配一句简短的 `visualCue`（8–16 字意象标题），供播放器在星辰舞台中央同步展示；',
+                '4. **严格输出纯正 JSON**（允许包裹在 ```json ``` 中，不要其他解释）：',
+                '```json',
+                '{',
+                '  "title": "电台节目标题（15字以内）",',
+                '  "subtitle": "一句话副标题",',
+                '  "bgmMood": "cosmos",',
+                '  "segments": [',
+                '    {',
+                '      "speaker": "主持人 或 ' + (htmlMode ? '主讲专家' : '大师名') + '",',
+                '      "role": "host 或 master",',
+                '      "rate": 1.0,',
+                '      "pitch": 1.05,',
+                '      "pauseMs": 600,',
+                '      "visualCue": "屏幕中央同步展示的短意象/金句",',
+                '      "text": "纯净口语化朗读文本，无任何Markdown符号"',
+                '    }',
+                '  ]',
+                '}',
+                '```'
+            ].join('\n');
+        }
+
+        // 3. 视频 Prompt（HTML-to-Video 行业最佳实践：确定性 Canvas 时间轴 + Web Audio + MediaRecorder）
+        const durMap = { '30s': 30, '45s': 45, '75s': 75 };
+        const totalSec = durMap[styleId] || 45;
+        const sceneCount = styleId === '30s' ? 3 : (styleId === '75s' ? 6 : 4);
+
+        return [
+            '# 角色与任务：HTML5 Canvas 动力学视频工程师（HTML-to-Video 最佳实践）',
+            '请将下方' + (htmlMode ? '报告' : '对话') + '改编并编码为一部 **' + totalSec + ' 秒（' + sceneCount + ' 个分镜）的 16:9 高清动态信息视频网页**（单文件自包含 HTML5）。',
+            '注意：本视频既支持在浏览器实时流畅播放，也将通过内置录制功能直接导出为真实 `.mp4` / `.webm` 视频文件，因此**必须严格采用 HTML5 `<canvas>` 确定性时间轴架构，而不是纯 CSS 动画**。',
+            '',
+            sourceBlock,
+            '',
+            '## HTML 生成视频的行业最佳实践架构（必须全部落实）',
+            '1. **标准 16:9 画布舞台（无滚动条溢出）**：使用 `<canvas id="stage" width="1280" height="720"></canvas>`，外层 `html,body{margin:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;}`，画布通过 `aspect-ratio: 16 / 9; max-width: 100%; max-height: calc(100vh - 70px);` 自适应居中，确保非全屏与全屏下控制条都完整可见且不出现滚动条；',
+            '2. **确定性时间轴渲染函数 `renderFrame(t)`**：',
+            '   - 用 `SCENES` 数组定义 ' + sceneCount + ' 个分镜（包含 `start`、`end`、`kicker`、`headline`、`subtitle`、`keyPoints`、`visualType`）；',
+            '   - 所有文字滑入、数字递增、粒子星轨、概念几何图形（如世界模型/树搜索/对比天平/共振波纹等）**必须完全由时间参数 `t`（0 ~ ' + totalSec + ' 秒）数学函数驱动**（缓动函数 `easeOutCubic`），确保暂停、拖拽进度条、重播与录帧 100% 精准同步；',
+            '3. **中英文排版安全铁律**：',
+            '   - 必须内置 `wrapText(ctx, text, x, y, maxWidth, lineHeight)` 自动换行工具，所有主标题、要点与底部电影级字幕条**绝不能超出画布左右边界或互相遮挡**；',
+            '   - 视觉延续深空黑金+极光青（`#0b111e`、`#c5a059`、`#00E5FF`、`#e7e9ea`），背景有优雅缓慢流动的星尘粒子与高光暗角；',
+            '4. **Web Audio 程序化配乐 + 一键导出真实视频**：',
+            '   - 用 Web Audio API 合成柔和空灵的环境和弦（`AudioContext` + `OscillatorNode` + 低通滤波），并同时接到 `ctx.destination` 与 `MediaStreamAudioDestinationNode`；',
+            '   - 底部悬浮极简控制条：**播放/暂停、时间轴滑块、时间码 (`00:12 / 00:' + totalSec + '`)、全屏按钮、以及「🎬 导出视频」按钮**；',
+            '   - 「🎬 导出视频」按钮逻辑：从 `t=0` 重新播放，通过 `stage.captureStream(30)` 合并音频流喂给 `MediaRecorder`（优先检测支持 `video/mp4` 否则 `video/webm;codecs=vp9,opus`），播放至 `' + totalSec + 's` 自动结束并触发下载视频文件；',
+            '5. **零外部依赖 · 无报错**：禁止引用外部字体/图片/CDN，所有变量与函数完整闭合，直接输出纯正 HTML 代码（`<!DOCTYPE html>` 开头，`</html>` 结尾），不要额外解释。'
+        ].join('\n');
+    }
+    // --------------------------------------------------------
+    // 内置有声漫谈 HTML5 播放器生成器（Web Speech + Web Audio + 星空波形）
+    // --------------------------------------------------------
+    function buildAudioPlayerHtml(scriptObj, ctx) {
+        const hideHostVoice = scriptObj.hideHostVoice || !(Array.isArray(scriptObj.segments) && scriptObj.segments.some(s => s.role === 'host'));
+        const hostLabelText = escapeHtml(scriptObj.hostLabel || '主持声线:');
+        const masterLabelText = escapeHtml(scriptObj.masterLabel || '大师声线:');
+        
+        const safeJson = JSON.stringify(scriptObj || { title: 'MiaoStar Audio', segments: [] })
+            .replace(/</g, '\\u003c')
+            .replace(/>/g, '\\u003e');
+        const masterName = escapeHtml(
+            (ctx && ctx.leaderInfo && ctx.leaderInfo.name) ||
+            (ctx && (ctx.subjectName || ctx.categoryLabel)) ||
+            'North Star'
+        );
+
+        return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(scriptObj.title || (masterName + ' · 有声漫谈'))}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{color-scheme:dark;}
+      *{scrollbar-width:thin;scrollbar-color:rgba(139,152,165,.30) transparent;}
+      ::-webkit-scrollbar{width:5px;height:5px;}
+      ::-webkit-scrollbar-track{background:transparent;}
+      ::-webkit-scrollbar-thumb{background:rgba(139,152,165,.30);border-radius:999px;}
+      ::-webkit-scrollbar-thumb:hover{background:rgba(0,229,255,.55);}
+  body{min-height:100vh;background:radial-gradient(circle at 20% 20%,#122033 0%,#0b111e 55%,#05080f 100%);color:#e7e9ea;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;overflow:hidden;height:100vh}
+  .ms-ap-top{padding:12px 18px;border-bottom:1px solid rgba(197,160,89,.22);display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(11,17,30,.72);backdrop-filter:blur(8px);flex-shrink:0}
+  .ms-ap-title{font-size:15px;font-weight:700;color:#FFD700;letter-spacing:.4px}
+  .ms-ap-sub{font-size:12px;color:#8b98a5;margin-top:2px}
+  .ms-ap-badge{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid rgba(0,229,255,.35);color:#00E5FF;background:rgba(0,229,255,.08);white-space:nowrap}
+  .ms-ap-stage{position:relative;height:165px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid rgba(56,68,77,.6)}
+  #waveCanvas{position:absolute;inset:0;width:100%;height:100%}
+  .ms-ap-cue{position:relative;z-index:2;text-align:center;padding:0 28px;max-width:760px}
+  .ms-ap-speaker{font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:#00E5FF;margin-bottom:6px;font-weight:600}
+  .ms-ap-cue-text{font-size:19px;font-weight:700;color:#fff;text-shadow:0 2px 18px rgba(0,229,255,.35);line-height:1.45}
+  .ms-ap-list{flex:1;overflow-y:auto;padding:12px 18px;display:flex;flex-direction:column;gap:8px}
+  .ms-ap-seg{padding:10px 14px;border-radius:10px;border:1px solid rgba(56,68,77,.55);background:rgba(22,32,42,.55);cursor:pointer;transition:all .18s ease}
+  .ms-ap-seg:hover{border-color:rgba(0,229,255,.45);background:rgba(26,38,52,.8)}
+  .ms-ap-seg.is-active{border-color:#00E5FF;background:rgba(0,229,255,.10);box-shadow:0 0 18px rgba(0,229,255,.12)}
+  .ms-ap-seg-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;margin-bottom:4px;color:#c5a059;font-weight:600}
+  .ms-ap-seg.is-host .ms-ap-seg-head{color:#00E5FF}
+  .ms-ap-seg-txt{font-size:13.5px;line-height:1.65;color:#dbe2e8}
+  .ms-ap-voices{padding:7px 18px;background:rgba(15,23,36,.88);border-top:1px solid rgba(56,68,77,.5);display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#8b98a5;flex-shrink:0}
+  .ms-ap-vgrp{display:flex;align-items:center;gap:6px;min-width:0;flex:1;max-width:340px}
+  .ms-ap-vgrp label{white-space:nowrap;color:#c5a059;font-weight:600}
+  .ms-ap-vgrp.is-host label{color:#00E5FF}
+  .ms-ap-select{background:#0f1419;color:#e7e9ea;border:1px solid #38444d;border-radius:6px;padding:4px 8px;font-size:12px;outline:none;max-width:100%;min-width:0;flex:1}
+  .ms-ap-select:focus{border-color:#00E5FF}
+  .ms-ap-controls{padding:9px 18px;background:rgba(11,17,30,.95);border-top:1px solid rgba(56,68,77,.7);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;flex-shrink:0}
+  .ms-ap-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ms-ap-btn{appearance:none;border:1px solid #38444d;background:#16202a;color:#e7e9ea;border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s}
+  .ms-ap-btn:hover{border-color:#00E5FF;color:#00E5FF}
+  .ms-ap-btn-main{background:linear-gradient(135deg,#00c6ff,#0072ff);border:none;color:#fff;padding:7px 16px}
+  .ms-ap-btn-main:hover{opacity:.92;color:#fff}
+  .ms-ap-meta{font-size:12px;color:#8b98a5;display:flex;align-items:center;gap:10px}
+</style>
+</head>
+<body>
+  <div class="ms-ap-top">
+    <div>
+      <div class="ms-ap-title" id="apTitle"></div>
+      <div class="ms-ap-sub" id="apSub"></div>
+    </div>
+    <span class="ms-ap-badge">🎙️ ${masterName}</span>
+  </div>
+  <div class="ms-ap-stage">
+    <canvas id="waveCanvas"></canvas>
+    <div class="ms-ap-cue">
+      <div class="ms-ap-speaker" id="cueSpeaker">READY</div>
+      <div class="ms-ap-cue-text" id="cueText">点击下方「播放」开启星辰有声漫谈</div>
+    </div>
+  </div>
+  <div class="ms-ap-list" id="segList"></div>
+  <div class="ms-ap-voices">
+    <div class="ms-ap-vgrp is-host" style="${hideHostVoice ? 'display:none;' : ''}">
+        <label for="hostVoiceSel">${hostLabelText}</label>
+        <select class="ms-ap-select" id="hostVoiceSel"></select>
+    </div>
+    <div class="ms-ap-vgrp">
+        <label for="masterVoiceSel">${masterLabelText}</label>
+        <select class="ms-ap-select" id="masterVoiceSel"></select>
+    </div>
+</div>
+  <div class="ms-ap-controls">
+    <div class="ms-ap-btns">
+      <button class="ms-ap-btn ms-ap-btn-main" id="btnPlay">▶ 播放</button>
+      <button class="ms-ap-btn" id="btnPrev">⏮ 上一段</button>
+      <button class="ms-ap-btn" id="btnNext">⏭ 下一段</button>
+      <button class="ms-ap-btn" id="btnBgm">🌌 氛围音：开</button>
+    </div>
+    <div class="ms-ap-meta">
+      <span id="segProgress">0 / 0</span>
+      <select class="ms-ap-select" id="speedSel" title="语速" style="flex:0 0 auto;">
+        <option value="0.9">0.9x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.15">1.15x</option>
+        <option value="1.3">1.3x</option>
+      </select>
+    </div>
+  </div>
+<script>
+(function(){
+  var DATA = ${safeJson};
+  var segments = Array.isArray(DATA.segments) ? DATA.segments : [];
+  document.getElementById('apTitle').textContent = DATA.title || 'MiaoStar 有声漫谈';
+  document.getElementById('apSub').textContent = DATA.subtitle || '';
+
+  var listEl = document.getElementById('segList');
+  var cueSpeaker = document.getElementById('cueSpeaker');
+  var cueText = document.getElementById('cueText');
+  var btnPlay = document.getElementById('btnPlay');
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var btnBgm = document.getElementById('btnBgm');
+  var speedSel = document.getElementById('speedSel');
+  var hostVoiceSel = document.getElementById('hostVoiceSel');
+  var masterVoiceSel = document.getElementById('masterVoiceSel');
+  var segProgress = document.getElementById('segProgress');
+
+  var curIdx = 0;
+  var isPlaying = false;
+  var bgmOn = true;
+  var playToken = 0;
+  var fallbackTimer = null;
+  var sortedVoices = [];
+
+  function readPref(k) { try { return localStorage.getItem(k) || ''; } catch(e) { return ''; } }
+  function savePref(k, v) { try { localStorage.setItem(k, v || ''); } catch(e) {} }
+
+  // 按自然度对系统语音包排序（优先 Natural/Neural/Online/云端神经语音，压低老式本地机械音）
+// 按自然度对系统语音包排序（优先本地/微软/苹果高质量语音，压低易受网络限制的 Google 在线语音权重）
+  function scoreVoice(v, preferZh) {
+    var name = (v.name || '').toLowerCase();
+    var lang = (v.lang || '').toLowerCase();
+    var s = 0;
+    if (preferZh) {
+      if (lang.indexOf('zh-cn') === 0 || lang.indexOf('cmn') >= 0) s += 500;
+      else if (lang.indexOf('zh') === 0) s += 400;
+    } else {
+      if (lang.indexOf('en') === 0) s += 450;
+    }
+    if (name.indexOf('natural') >= 0 || name.indexOf('neural') >= 0) s += 300;
+    if (name.indexOf('microsoft') >= 0 && name.indexOf('online') >= 0) s += 180;
+    if (name.indexOf('xiaoxiao') >= 0 || name.indexOf('yunxi') >= 0 || name.indexOf('yunjian') >= 0 || name.indexOf('xiaoyi') >= 0) s += 160;
+    if (name.indexOf('tingting') >= 0 || name.indexOf('siri') >= 0) s += 120;
+    if (name.indexOf('google') >= 0) s += 20;
+    if (name.indexOf('huihui') >= 0 || name.indexOf('kangkang') >= 0 || name.indexOf('yaoyao') >= 0) s -= 40;
+    if (v.localService) s += 30;
+    return s;
+  }
+
+function populateVoiceSelectors() {
+    if (!window.speechSynthesis) return;
+    var rawVoices = window.speechSynthesis.getVoices() || [];
+    if (!rawVoices.length) return;
+
+    var allText = segments.map(function(s){ return s.text || ''; }).join('');
+    var preferZh = /[\\u4e00-\\u9fff]/.test(allText);
+
+    sortedVoices = rawVoices.slice().sort(function(a, b){
+      return scoreVoice(b, preferZh) - scoreVoice(a, preferZh);
+    });
+
+    var savedHost = DATA.syncCanvasUserVoice
+      ? (readPref('ms_canvas_user_voice') || readPref('ms_host_voice'))
+      : (readPref('ms_host_voice') || readPref('ms_canvas_user_voice'));
+    var savedMaster = readPref('ms_master_voice');
+
+    // 自动为双人挑选不同声线（大师偏沉稳男声/女声错开）
+    var zhPool = sortedVoices.filter(function(v){
+      var l = (v.lang || '').toLowerCase();
+      return preferZh ? l.indexOf('zh') === 0 : l.indexOf('en') === 0;
+    });
+    if (!zhPool.length) zhPool = sortedVoices;
+
+    var defaultHost = (zhPool[0] && zhPool[0].name) || '';
+    var defaultMasterObj = zhPool.find(function(v){
+      var n = (v.name || '').toLowerCase();
+      return v.name !== defaultHost && (n.indexOf('yunxi') >= 0 || n.indexOf('yunjian') >= 0 || n.indexOf('male') >= 0);
+    }) || zhPool[1] || zhPool[0];
+    var defaultMaster = (defaultMasterObj && defaultMasterObj.name) || defaultHost;
+
+    var validSavedHost = (savedHost && sortedVoices.some(function(v){ return v.name === savedHost; })) ? savedHost : '';
+    var validSavedMaster = (savedMaster && sortedVoices.some(function(v){ return v.name === savedMaster; })) ? savedMaster : '';
+
+    [
+      { el: hostVoiceSel, saved: validSavedHost || defaultHost },
+      { el: masterVoiceSel, saved: validSavedMaster || defaultMaster }
+    ].forEach(function(cfg){
+      cfg.el.innerHTML = '';
+      sortedVoices.forEach(function(v){
+        var opt = document.createElement('option');
+        opt.value = v.name;
+        var isHi = /natural|neural|online|google/i.test(v.name || '');
+        opt.textContent = (isHi ? '✨ ' : '') + v.name + ' (' + v.lang + ')';
+        if (v.name === cfg.saved) opt.selected = true;
+        cfg.el.appendChild(opt);
+      });
+    });
+  }
+
+  // Web Audio 柔和宇宙氛围音景
+  var audioCtx = null, bgmGain = null, bgmNodes = [];
+  function ensureBgm() {
+    if (!bgmOn) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        bgmGain = audioCtx.createGain();
+        bgmGain.gain.value = 0.032;
+        var filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 420;
+        bgmGain.connect(filter);
+        filter.connect(audioCtx.destination);
+        [110, 164.81, 220, 277.18].forEach(function(freq, i){
+          var osc = audioCtx.createOscillator();
+          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = freq;
+          var g = audioCtx.createGain();
+          g.gain.value = 0.25 / (i + 1);
+          osc.connect(g); g.connect(bgmGain);
+          osc.start();
+          bgmNodes.push(osc);
+        });
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (bgmGain) bgmGain.gain.setTargetAtTime(isPlaying ? 0.025 : 0.008, audioCtx.currentTime, 0.3);
+    } catch(e){}
+  }
+
+  function duckBgm(speaking) {
+    if (audioCtx && bgmGain) {
+      try {
+        var target = (bgmOn && isPlaying) ? (speaking ? 0.02 : 0.042) : 0.0001;
+        bgmGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.25);
+      } catch(e){}
+    }
+  }
+
+  segments.forEach(function(seg, i){
+    var div = document.createElement('div');
+    div.className = 'ms-ap-seg ' + (seg.role === 'host' ? 'is-host' : 'is-master');
+    div.innerHTML = '<div class="ms-ap-seg-head"><span>' + (seg.speaker || (seg.role === 'host' ? '主持人' : '大师')) + '</span><span>#' + (i+1) + '</span></div>'
+      + '<div class="ms-ap-seg-txt"></div>';
+    div.querySelector('.ms-ap-seg-txt').textContent = seg.text || '';
+    div.addEventListener('click', function(){ playFrom(i); });
+    listEl.appendChild(div);
+  });
+
+  function updateHighlight() {
+    var nodes = listEl.querySelectorAll('.ms-ap-seg');
+    nodes.forEach(function(n, idx){
+      n.classList.toggle('is-active', idx === curIdx);
+      if (idx === curIdx && isPlaying) n.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    });
+    segProgress.textContent = (segments.length ? (curIdx + 1) : 0) + ' / ' + segments.length;
+    var seg = segments[curIdx];
+    if (seg) {
+      cueSpeaker.textContent = seg.speaker || 'MiaoStar';
+      cueText.textContent = seg.visualCue || (seg.text || '').slice(0, 32);
+    }
+  }
+
+  function pickVoice(role) {
+    if (!sortedVoices.length) populateVoiceSelectors();
+    var targetName = role === 'host' ? hostVoiceSel.value : masterVoiceSel.value;
+    return sortedVoices.find(function(v){ return v.name === targetName; }) || sortedVoices[0] || null;
+  }
+
+var activeUtterance = null;
+function stopPlayback() {
+    playToken++;
+    isPlaying = false;
+    activeUtterance = null;
+    btnPlay.textContent = '▶ 播放';
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+    try {
+        if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused)) {
+            window.speechSynthesis.cancel();
+        }
+    } catch(e){}
+    duckBgm(false);
+}
+
+function playSegment(idx, token, forceLocalFallback) {
+    if (token !== playToken) return;
+    if (idx >= segments.length) {
+        stopPlayback();
+        curIdx = 0;
+        updateHighlight();
+        return;
+    }
+    curIdx = idx;
+    updateHighlight();
+    ensureBgm();
+    duckBgm(true);
+    if (window.speechSynthesis && window.speechSynthesis.paused) {
+      try { window.speechSynthesis.resume(); } catch(e){}
+    }
+    
+    var seg = segments[idx];
+    var text = String(seg.text || '').trim();
+    var pause = Math.max(180, Math.min(2000, Number(seg.pauseMs) || 350));
+    
+    if (!window.speechSynthesis || !text) {
+      fallbackTimer = setTimeout(function(){ playSegment(idx + 1, token, forceLocalFallback); }, Math.max(1500, text.length * 160));
+      return;
+    }
+    
+    if (!sortedVoices.length) populateVoiceSelectors();
+    var v = null;
+    if (forceLocalFallback) {
+      var preferZh = /[\\u4e00-\\u9fff]/.test(text);
+      v = sortedVoices.find(function(item){
+        return item.localService && ((item.lang || '').toLowerCase().indexOf(preferZh ? 'zh' : 'en') === 0);
+      }) || sortedVoices.find(function(item){ return item.localService; }) || null;
+    } else {
+      v = pickVoice(seg.role);
+    }
+    
+    var utter = new SpeechSynthesisUtterance(text);
+    if (v) utter.voice = v;
+    utter.lang = (v && v.lang) || (/[\\u4e00-\\u9fff]/.test(text) ? 'zh-CN' : 'en-US');
+    
+    var baseSpeed = parseFloat(speedSel.value) || 1;
+    utter.rate = Math.max(0.6, Math.min(1.8, (Number(seg.rate) || 1) * baseSpeed));
+    var isNeural = v && /natural|neural|online/i.test(v.name || '');
+    var defaultPitch = isNeural ? (seg.role === 'host' ? 1.02 : 0.98) : (seg.role === 'host' ? 1.05 : 0.95);
+    utter.pitch = Math.max(0.7, Math.min(1.4, Number(seg.pitch) ? ((Number(seg.pitch) + defaultPitch) / 2) : defaultPitch));
+    activeUtterance = utter;
+    
+    utter.onend = function(){
+      if (token !== playToken) return;
+      duckBgm(false);
+      fallbackTimer = setTimeout(function(){ playSegment(idx + 1, token, forceLocalFallback); }, pause);
+    };
+    utter.onerror = function(){
+      if (token !== playToken) return;
+      if (!forceLocalFallback && v && !v.localService) {
+        fallbackTimer = setTimeout(function(){ playSegment(idx, token, true); }, 80);
+        return;
+      }
+      fallbackTimer = setTimeout(function(){ playSegment(idx + 1, token, forceLocalFallback); }, 350);
+    };
+    window.speechSynthesis.speak(utter);
+}
+
+function playFrom(idx) {
+    var wasActive = !!(window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused));
+    stopPlayback();
+    if (!segments.length) return;
+    isPlaying = true;
+    btnPlay.textContent = '⏸ 暂停';
+    var tk = ++playToken;
+    if (wasActive) {
+        fallbackTimer = setTimeout(function(){ playSegment(idx, tk, false); }, 60);
+    } else {
+        playSegment(idx, tk, false);
+    }
+}
+
+  btnPlay.addEventListener('click', function(){
+    if (isPlaying) { stopPlayback(); }
+    else { playFrom(curIdx >= segments.length ? 0 : curIdx); }
+  });
+  btnPrev.addEventListener('click', function(){ playFrom(Math.max(0, curIdx - 1)); });
+  btnNext.addEventListener('click', function(){ playFrom(Math.min(segments.length - 1, curIdx + 1)); });
+  btnBgm.addEventListener('click', function(){
+    bgmOn = !bgmOn;
+    btnBgm.textContent = bgmOn ? '🌌 氛围音：开' : '🌌 氛围音：关';
+    if (bgmOn && isPlaying) ensureBgm();
+    duckBgm(isPlaying);
+  });
+  speedSel.addEventListener('change', function(){ if (isPlaying) playFrom(curIdx); });
+
+  hostVoiceSel.addEventListener('change', function(){
+    savePref('ms_host_voice', hostVoiceSel.value);
+    if (DATA.syncCanvasUserVoice) {
+      savePref('ms_canvas_user_voice', hostVoiceSel.value);
+    }
+    if (isPlaying) playFrom(curIdx);
+  });
+  masterVoiceSel.addEventListener('change', function(){
+    savePref('ms_master_voice', masterVoiceSel.value);
+    if (isPlaying) playFrom(curIdx);
+  });
+
+  populateVoiceSelectors();
+  if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = populateVoiceSelectors;
+  }
+  updateHighlight();
+
+  // 星辰波形画布动画
+  var canvas = document.getElementById('waveCanvas');
+  var cctx = canvas.getContext('2d');
+  var phase = 0;
+  function drawWave() {
+    var w = canvas.width = canvas.offsetWidth || 640;
+    var h = canvas.height = canvas.offsetHeight || 165;
+    cctx.clearRect(0, 0, w, h);
+    var amp = isPlaying ? 24 : 6;
+    phase += isPlaying ? 0.055 : 0.015;
+    [
+      { color:'rgba(0,229,255,0.32)', mul:1, offset:0 },
+      { color:'rgba(197,160,89,0.28)', mul:1.4, offset:1.8 },
+      { color:'rgba(102,126,234,0.22)', mul:0.75, offset:3.5 }
+    ].forEach(function(layer){
+      cctx.beginPath();
+      for (var x = 0; x <= w; x += 6) {
+        var env = Math.sin((x / w) * Math.PI);
+        var y = h / 2 + Math.sin(x * 0.018 * layer.mul + phase + layer.offset) * amp * env;
+        if (x === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+      }
+      cctx.strokeStyle = layer.color;
+      cctx.lineWidth = 2;
+      cctx.stroke();
+    });
+    requestAnimationFrame(drawWave);
+  }
+  requestAnimationFrame(drawWave);
+})();
+<\/script>
+</body>
+</html>`;
+    }
+
+    // --------------------------------------------------------
+    // 样式注入（MiaoStar 宇宙星金 + 极光青美学）
+    // --------------------------------------------------------
+    function ensureStyles() {
+        if (document.getElementById('ms-studio-styles')) return;
+        const style = document.createElement('style');
+        style.id = 'ms-studio-styles';
+        style.textContent = [
+            '.ms-overlay{display:none;position:fixed;inset:0;z-index:100000;background:rgba(4,8,16,.82);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;}',
+            '.ms-overlay.is-open{display:flex;}',
+            '.ms-modal{width:min(1100px,96vw);height:min(90vh,820px);background:linear-gradient(160deg,#0f1724 0%,#0b111e 60%,#11192b 100%);border:1px solid rgba(197,160,89,.38);border-radius:16px;box-shadow:0 28px 80px rgba(0,0,0,.78),0 0 40px rgba(0,229,255,.08);display:flex;flex-direction:column;overflow:hidden;color:#e7e9ea;}',
+
+              /* 滚动条设置 */
+            '.ms-modal{color-scheme:dark;}',
+            '.ms-modal,.ms-modal *{scrollbar-width:thin;scrollbar-color:rgba(139,152,165,.30) transparent;}',
+            '.ms-modal ::-webkit-scrollbar{width:5px;height:5px;}',
+            '.ms-modal ::-webkit-scrollbar-track{background:transparent;}',
+            '.ms-modal ::-webkit-scrollbar-thumb{background:rgba(139,152,165,.30);border-radius:999px;}',
+            '.ms-modal ::-webkit-scrollbar-thumb:hover{background:rgba(0,229,255,.55);}',
+            
+            '.ms-header{padding:12px 18px;border-bottom:1px solid rgba(197,160,89,.2);background:rgba(15,23,38,.9);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;}',
+            '.ms-brand{display:flex;align-items:center;gap:10px;min-width:0;}',
+            '.ms-logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,rgba(197,160,89,.24),rgba(0,229,255,.2));border:1px solid rgba(197,160,89,.5);display:flex;align-items:center;justify-content:center;color:#FFD700;flex-shrink:0;box-shadow:0 0 14px rgba(197,160,89,.2);}',
+            '.ms-title-block{min-width:0;}',
+            '.ms-title{font-size:15px;font-weight:700;color:#FFD700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}',
+            '.ms-sub-pill{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:rgba(0,229,255,.12);color:#00E5FF;border:1px solid rgba(0,229,255,.35);}',
+            '.ms-context-line{font-size:11.5px;color:#8b98a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;margin-top:2px;}',
+            '.ms-close{appearance:none;background:rgba(255,255,255,.05);border:1px solid #38444d;color:#8b98a5;border-radius:8px;width:32px;height:32px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}',
+            '.ms-close:hover{border-color:#00E5FF;color:#fff;background:rgba(0,229,255,.12);}',
+
+            /* 三模态切换卡片 */
+            '.ms-formats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 18px;background:rgba(11,17,30,.7);border-bottom:1px solid #263241;flex-shrink:0;}',
+            '@media(max-width:720px){.ms-formats{grid-template-columns:1fr;}}',
+            '.ms-fmt-card{appearance:none;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid #2d3a49;background:rgba(22,32,48,.65);cursor:pointer;color:#e7e9ea;transition:all .18s ease;display:flex;align-items:center;gap:10px;}',
+            '.ms-fmt-card:hover{border-color:rgba(0,229,255,.45);transform:translateY(-1px);}',
+            '.ms-fmt-card.is-active{border-color:#c5a059;background:linear-gradient(135deg,rgba(197,160,89,.16),rgba(0,229,255,.09));box-shadow:0 4px 18px rgba(197,160,89,.14);}',
+            '.ms-fmt-icon{font-size:22px;line-height:1;flex-shrink:0;}',
+            '.ms-fmt-name{font-size:13.5px;font-weight:700;color:#fff;}',
+            '.ms-fmt-card.is-active .ms-fmt-name{color:#FFD700;}',
+            '.ms-fmt-desc{font-size:11px;color:#8b98a5;margin-top:2px;}',
+
+            /* 工具控制条 */
+            '.ms-toolbar{padding:8px 18px;background:rgba(20,29,43,.85);border-bottom:1px solid #263241;display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-shrink:0;}',
+            '.ms-select,.ms-input{background:#0b111e;color:#e7e9ea;border:1px solid #38444d;border-radius:7px;padding:5px 9px;font-size:12.5px;outline:none;}',
+            '.ms-select:focus,.ms-input:focus{border-color:#00E5FF;}',
+            '.ms-btn{appearance:none;border:1px solid #38444d;background:#182334;color:#e7e9ea;border-radius:7px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap;}',
+            '.ms-btn:hover{border-color:#00E5FF;color:#00E5FF;}',
+            '.ms-btn:disabled{opacity:.5;cursor:not-allowed;}',
+            '.ms-btn-primary{background:rgba(0,229,255,.14);border-color:#00E5FF;color:#00E5FF;}',
+            '.ms-btn-gold{background:linear-gradient(135deg,#c5a059,#9a7635);border:none;color:#0b111e;font-weight:700;}',
+            '.ms-btn-gold:hover{opacity:.92;color:#0b111e;}',
+            '.ms-spacer{flex:1;}',
+
+            /* 状态条与双栏舞台 */
+            '.ms-status{padding:5px 18px;font-size:12px;color:#8b98a5;background:rgba(11,17,30,.92);border-bottom:1px solid #222d3b;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;}',
+            '.ms-workspace{flex:1;min-height:0;display:grid;grid-template-columns:320px 1fr;overflow:hidden;}',
+            '.ms-workspace.is-preview-full{grid-template-columns:0px 1fr;}',
+            '@media(max-width:860px){.ms-workspace{grid-template-columns:1fr;grid-template-rows:190px 1fr;}.ms-workspace.is-preview-full{grid-template-rows:0px 1fr;}}',
+            '.ms-pane-left{border-right:1px solid #263241;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:rgba(11,17,30,.6);}',
+            '.ms-workspace.is-preview-full .ms-pane-left{border-right:none;}',
+            '.ms-pane-head{padding:8px 12px;font-size:11.5px;color:#8b98a5;border-bottom:1px solid #222d3b;display:flex;align-items:center;justify-content:space-between;}',
+            '.ms-textarea{flex:1;width:100%;box-sizing:border-box;background:transparent;border:none;color:#dbe2e8;padding:12px;font-size:12.5px;line-height:1.6;resize:none;outline:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}',
+            '.ms-pane-right{position:relative;display:flex;flex-direction:column;min-height:0;background:#070b12;}',
+            '.ms-stage-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;color:#8b98a5;gap:10px;}',
+            '.ms-stage-empty-icon{font-size:40px;filter:drop-shadow(0 0 16px rgba(197,160,89,.35));}',
+            '.ms-stage-frame{width:100%;height:100%;border:none;background:#070b12;display:none;}',
+            '.ms-stage-frame.is-visible{display:block;}',
+
+            /* 底部导出栏 */
+            '.ms-footer{padding:9px 18px;border-top:1px solid #263241;background:rgba(15,23,38,.92);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;flex-shrink:0;}',
+            '.ms-footer-left,.ms-footer-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}'
+        ].join('\n');
+        document.head.appendChild(style);
+    }
+
+    // --------------------------------------------------------
+    // DOM 构建（单例）
+    // --------------------------------------------------------
+    function ensureDom() {
+        ensureStyles();
+        if (overlayEl) return;
+
+        overlayEl = document.createElement('div');
+        overlayEl.className = 'ms-overlay';
+        overlayEl.id = 'miaoStarOverlay';
+        overlayEl.innerHTML = [
+            '<div class="ms-modal" role="dialog" aria-modal="true">',
+            '  <div class="ms-header">',
+            '    <div class="ms-brand">',
+            '      <div class="ms-logo">',
+            '        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">',
+            '          <path d="M4 9l2-5 4 3h4l4-3 2 5v5a8 8 0 0 1-16 0V9z"/>',
+            '          <path d="M12 10l1.1 2.2 2.4.3-1.8 1.7.4 2.3L12 15.3l-2.1 1.2.4-2.3-1.8-1.7 2.4-.3z" fill="currentColor"/>',
+            '        </svg>',
+            '      </div>',
+            '      <div class="ms-title-block">',
+            '        <div class="ms-title">MiaoStar 喵星创意工坊 <span class="ms-sub-pill" id="msMasterBadge">North Star</span></div>',
+            '        <div class="ms-context-line" id="msContextLine"></div>',
+            '      </div>',
+            '    </div>',
+            '    <button type="button" class="ms-close" id="msCloseBtn" title="关闭 (Esc)">×</button>',
+            '  </div>',
+
+            '  <div class="ms-formats" id="msFormatCards"></div>',
+
+            '  <div class="ms-toolbar">',
+            '    <select class="ms-select" id="msStyleSelect" title="风格/节奏"></select>',
+            '    <select class="ms-select" id="msLlmSelect" title="选择大模型"></select>',
+            '    <input type="url" class="ms-input" id="msCustomUrl" placeholder="自定义大模型 URL..." style="display:none;width:190px;" />',
+            '    <button type="button" class="ms-btn ms-btn-primary" id="msCopyPromptBtn">① 复制创作提示词</button>',
+            '    <button type="button" class="ms-btn" id="msOpenLlmBtn">② 打开大模型</button>',
+            '    <button type="button" class="ms-btn ms-btn-gold" id="msAutoRunBtn" style="display:none;">⚡ 自动生成</button>',
+            '    <span class="ms-spacer"></span>',
+            '    <button type="button" class="ms-btn" id="msTogglePaneBtn">◧ 收起输入栏</button>',
+            '  </div>',
+
+            '  <div class="ms-status">',
+            '    <span id="msStatusText"></span>',
+            '    <span id="msDraftLen" style="white-space:nowrap;">0 字</span>',
+            '  </div>',
+
+            '  <div class="ms-workspace" id="msWorkspace">',
+            '    <div class="ms-pane-left">',
+            '      <div class="ms-pane-head">',
+            '        <span id="msPasteHint">粘贴大模型返回的 HTML / JSON</span>',
+            '        <div style="display:flex;gap:6px;">',
+            '          <button type="button" class="ms-btn" id="msPasteBtn" style="padding:2px 7px;font-size:11px;display:none;">📋 粘贴</button>',
+            '          <button type="button" class="ms-btn" id="msClearBtn" style="padding:2px 7px;font-size:11px;">清空</button>',
+            '        </div>',
+            '      </div>',
+            '      <textarea class="ms-textarea" id="msCodeInput" placeholder="在大模型中运行刚刚复制的提示词后，将返回的全部代码或 JSON 粘贴到这里，右侧会立即实时渲染预览..."></textarea>',
+            '    </div>',
+            '    <div class="ms-pane-right">',
+            '      <div class="ms-stage-empty" id="msStageEmpty">',
+            '        <div class="ms-stage-empty-icon">✨</div>',
+            '        <div style="font-size:14px;font-weight:600;color:#e7e9ea;" id="msEmptyTitle">等待大模型生成多模态作品</div>',
+            '        <div style="font-size:12px;max-width:420px;line-height:1.6;" id="msEmptyDesc">点击上方「① 复制创作提示词」→「② 打开大模型」发送提问，然后将结果粘贴到左侧即可实时欣赏与导出。</div>',
+            '      </div>',
+            '      <iframe class="ms-stage-frame" id="msStageFrame" sandbox="allow-scripts allow-same-origin allow-downloads allow-popups"></iframe>',
+            '    </div>',
+            '  </div>',
+
+            '  <div class="ms-footer">',
+            '    <div class="ms-footer-left">',
+            '      <button type="button" class="ms-btn" id="msRenderBtn">▶ 刷新预览</button>',
+            '      <button type="button" class="ms-btn" id="msFullscreenBtn">⛶ 全屏体验</button>',
+            '    </div>',
+            '    <div class="ms-footer-right">',
+            '      <button type="button" class="ms-btn" id="msExportJsonBtn" style="display:none;">⬇ 导出剧本 (.json)</button>',
+            '      <button type="button" class="ms-btn ms-btn-gold" id="msExportHtmlBtn">⬇ 导出作品 (.html)</button>',
+            '    </div>',
+            '  </div>',
+            '</div>'
+        ].join('\n');
+
+        document.documentElement.appendChild(overlayEl);
+
+        els = {
+            modal: overlayEl.querySelector('.ms-modal'),
+            masterBadge: overlayEl.querySelector('#msMasterBadge'),
+            contextLine: overlayEl.querySelector('#msContextLine'),
+            closeBtn: overlayEl.querySelector('#msCloseBtn'),
+            formatCards: overlayEl.querySelector('#msFormatCards'),
+            styleSelect: overlayEl.querySelector('#msStyleSelect'),
+            llmSelect: overlayEl.querySelector('#msLlmSelect'),
+            customUrl: overlayEl.querySelector('#msCustomUrl'),
+            copyPromptBtn: overlayEl.querySelector('#msCopyPromptBtn'),
+            openLlmBtn: overlayEl.querySelector('#msOpenLlmBtn'),
+            autoRunBtn: overlayEl.querySelector('#msAutoRunBtn'),
+            togglePaneBtn: overlayEl.querySelector('#msTogglePaneBtn'),
+            statusText: overlayEl.querySelector('#msStatusText'),
+            draftLen: overlayEl.querySelector('#msDraftLen'),
+            workspace: overlayEl.querySelector('#msWorkspace'),
+            pasteHint: overlayEl.querySelector('#msPasteHint'),
+            pasteBtn: overlayEl.querySelector('#msPasteBtn'),
+            clearBtn: overlayEl.querySelector('#msClearBtn'),
+            codeInput: overlayEl.querySelector('#msCodeInput'),
+            stageEmpty: overlayEl.querySelector('#msStageEmpty'),
+            emptyTitle: overlayEl.querySelector('#msEmptyTitle'),
+            emptyDesc: overlayEl.querySelector('#msEmptyDesc'),
+            stageFrame: overlayEl.querySelector('#msStageFrame'),
+            renderBtn: overlayEl.querySelector('#msRenderBtn'),
+            fullscreenBtn: overlayEl.querySelector('#msFullscreenBtn'),
+            exportJsonBtn: overlayEl.querySelector('#msExportJsonBtn'),
+            exportHtmlBtn: overlayEl.querySelector('#msExportHtmlBtn')
+        };
+
+        bindEvents();
+    }
+
+    function setStatus(msg, color) {
+        if (!els.statusText) return;
+        els.statusText.textContent = msg || '';
+        els.statusText.style.color = color || '#8b98a5';
+    }
+
+    function renderFormatCards() {
+        const lang = getLang();
+        els.formatCards.innerHTML = '';
+        ['album', 'audio', 'video'].forEach((k) => {
+            const meta = FORMAT_META[k];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ms-fmt-card' + (activeFormat === k ? ' is-active' : '');
+            btn.innerHTML = '<div class="ms-fmt-icon">' + meta.icon + '</div>'
+                + '<div><div class="ms-fmt-name">' + escapeHtml(meta.label[lang] || meta.label['zh-CN']) + '</div>'
+                + '<div class="ms-fmt-desc">' + escapeHtml(meta.desc[lang] || meta.desc['zh-CN']) + '</div></div>';
+            btn.addEventListener('click', () => switchFormat(k));
+            els.formatCards.appendChild(btn);
+        });
+    }
+
+    function renderStyleOptions() {
+        const lang = getLang();
+        const meta = FORMAT_META[activeFormat];
+        els.styleSelect.innerHTML = '';
+        meta.styles.forEach((s) => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = lang === 'en' ? s.en : s.zh;
+            els.styleSelect.appendChild(opt);
+        });
+    }
+
+function isOriginalAudioSelected() {
+     return activeFormat === 'audio' && els.styleSelect && els.styleSelect.value === 'original';
+ }
+
+ function activateOriginalAudioStage(copyPlainText) {
+     const scriptObj = buildOriginalAudioScript(currentCtx);
+     if (!scriptObj.segments || scriptObj.segments.length === 0) {
+         setStatus('⚠️ 当前没有可朗读的原文内容', '#f59e0b');
+         return;
+     }
+     els.codeInput.dataset.autoOriginal = '1';
+     els.codeInput.value = JSON.stringify(scriptObj, null, 2);
+     renderStagePreview();
+
+     if (copyPlainText) {
+         const plain = scriptObj.segments.map(s => s.text).join('\n');
+         copyTextReliable(plain).then((ok) => {
+             setStatus(
+                 ok
+                     ? '🎙️ 原文朗读舞台已就绪（同时已复制纯文本），可在右侧选择声线并点击「▶ 播放」'
+                     : '🎙️ 原文朗读舞台已就绪，可在右侧选择声线并点击「▶ 播放」',
+                 '#00E5FF'
+             );
+         });
+     } else {
+         setStatus('🎙️ 原文朗读舞台已就绪：可在右侧选择声线并点击「▶ 播放」', '#00E5FF');
+     }
+ }
+
+    function refreshPromptAndCopy(autoCopy) {
+        currentPrompt = buildMiaoStarPrompt(activeFormat, els.styleSelect.value, currentCtx);
+        if (!autoCopy) return;
+        copyTextReliable(currentPrompt).then((ok) => {
+            const meta = FORMAT_META[activeFormat];
+            const label = meta.label[getLang()] || meta.label['zh-CN'];
+            if (ok) {
+                setStatus('✅ 已复制「' + label + '」创作提示词（' + currentPrompt.length.toLocaleString('en-US') + ' 字），请发给大模型并将结果粘回左侧', '#00ba7c');
+            } else {
+                setStatus('⚠️ 请点击「① 复制创作提示词」手动复制后发给大模型', '#f59e0b');
+            }
+        });
+    }
+
+    function buildPlayableHtmlFromRaw(rawText) {
+        const raw = String(rawText || '').trim();
+        if (!raw) return { html: '', json: null };
+
+        if (activeFormat === 'audio') {
+            const parsedJson = extractJsonPayload(raw);
+            if (parsedJson && Array.isArray(parsedJson.segments) && parsedJson.segments.length > 0) {
+                return { html: buildAudioPlayerHtml(parsedJson, currentCtx), json: parsedJson };
+            }
+            const htmlDoc = extractHtmlDocument(raw);
+            return { html: injectDarkScrollbarPatch(htmlDoc, 'audio'), json: null };
+        }
+
+        const htmlDoc = extractHtmlDocument(raw);
+        return { html: injectDarkScrollbarPatch(htmlDoc, activeFormat), json: null };
+    }
+
+    function renderStagePreview() {
+        const raw = els.codeInput.value.trim();
+        els.draftLen.textContent = raw.length.toLocaleString('en-US') + ' 字';
+        nodeDraftCache.set(getCacheKey(activeFormat), raw);
+
+        if (!raw) {
+            els.stageFrame.classList.remove('is-visible');
+            els.stageFrame.removeAttribute('srcdoc');
+            els.stageEmpty.style.display = 'flex';
+            els.exportJsonBtn.style.display = 'none';
+            return;
+        }
+
+        const built = buildPlayableHtmlFromRaw(raw);
+        els.exportJsonBtn.style.display = (activeFormat === 'audio' && built.json) ? 'inline-flex' : 'none';
+
+        if (!built.html) {
+            els.stageFrame.classList.remove('is-visible');
+            els.stageEmpty.style.display = 'flex';
+            els.emptyTitle.textContent = activeFormat === 'audio'
+                ? '未识别到有效的 JSON 剧本或 HTML'
+                : '未识别到完整的 <!DOCTYPE html> 代码';
+            els.emptyDesc.textContent = '请确保把大模型输出的完整代码块粘贴进来（无需去掉 ``` 标记，系统会自动剥离）。';
+            return;
+        }
+
+        els.stageEmpty.style.display = 'none';
+        els.stageFrame.classList.add('is-visible');
+        els.stageFrame.srcdoc = built.html;
+
+        if (activeFormat === 'video') {
+            setStatus('🎬 HTML 视频舞台已就绪：可直接播放，或点击视频播放器内的「导出视频」生成 .mp4/.webm', '#00E5FF');
+        } else if (activeFormat === 'audio') {
+            setStatus('🎙️ 有声漫谈舞台已就绪：点击播放器「▶ 播放」即可聆听配乐语音', '#00E5FF');
+        } else {
+            setStatus('🎨 星际画册舞台已就绪：支持翻页交互与导出离线 HTML', '#00E5FF');
+        }
+    }
+
+    async function switchFormat(fmt) {
+      if (!FORMAT_META[fmt]) return;
+      // ⭐ 若当前是「原文朗读」自动生成的 JSON，不污染有声漫谈的大模型草稿缓存
+      if (!(activeFormat === 'audio' && els.codeInput.dataset.autoOriginal === '1')) {
+          nodeDraftCache.set(getCacheKey(activeFormat), els.codeInput.value);
+      }
+      delete els.codeInput.dataset.autoOriginal;
+
+      activeFormat = fmt;
+      renderFormatCards();
+      renderStyleOptions();
+
+      const cached = nodeDraftCache.get(getCacheKey(activeFormat)) || '';
+      els.codeInput.value = cached;
+      els.pasteHint.textContent = activeFormat === 'audio'
+          ? '粘贴大模型返回的 JSON 剧本'
+          : '粘贴大模型返回的完整 HTML 代码';
+
+      if (cached.trim()) {
+          renderStagePreview();
+      } else {
+          renderStagePreview();
+          refreshPromptAndCopy(true);
+      }
+  }
+
+    async function runAutoPipeline() {
+        if (typeof autoRunnerFn !== 'function' || isRunningAuto) return;
+        isRunningAuto = true;
+        els.autoRunBtn.disabled = true;
+        els.autoRunBtn.textContent = '⏳ 自动生成中...';
+        setStatus('⚡ MiaoStar Agent 正在自动生成中，请稍候...', '#00E5FF');
+
+        try {
+            const prompt = buildMiaoStarPrompt(activeFormat, els.styleSelect.value, currentCtx);
+            const output = await autoRunnerFn({
+                format: activeFormat,
+                style: els.styleSelect.value,
+                prompt: prompt,
+                context: currentCtx
+            });
+            if (output) {
+                els.codeInput.value = String(output).trim();
+                renderStagePreview();
+            }
+        } catch (err) {
+            setStatus('❌ 自动生成失败：' + (err && err.message ? err.message : err), '#f4212e');
+        } finally {
+            isRunningAuto = false;
+            els.autoRunBtn.disabled = false;
+            els.autoRunBtn.textContent = '⚡ 自动生成';
+        }
+    }
+
+    function bindEvents() {
+        overlayEl.addEventListener('click', (e) => {
+            if (e.target === overlayEl) Studio.close();
+        });
+        els.closeBtn.addEventListener('click', () => Studio.close());
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlayEl && overlayEl.classList.contains('is-open')) {
+                Studio.close();
+            }
+        });
+
+        els.styleSelect.addEventListener('change', () => {
+             if (isOriginalAudioSelected()) {
+                 activateOriginalAudioStage(false);
+                 return;
+             }
+             // 从「原文朗读」切回需要大模型的模式时，自动清理刚才自动填充的原文 JSON，恢复空白等待粘贴
+             if (els.codeInput.dataset.autoOriginal === '1') {
+                 delete els.codeInput.dataset.autoOriginal;
+                 els.codeInput.value = '';
+                 renderStagePreview();
+             }
+             refreshPromptAndCopy(true);
+         });
+
+        els.llmSelect.addEventListener('change', () => {
+            const val = els.llmSelect.value;
+            localStorage.setItem('qgr_swm_northstar_llm_site', val);
+            els.customUrl.style.display = val === 'custom' ? 'inline-block' : 'none';
+        });
+
+        els.customUrl.addEventListener('change', () => {
+            localStorage.setItem('qgr_swm_northstar_llm_custom_url', els.customUrl.value.trim());
+        });
+
+        els.copyPromptBtn.addEventListener('click', () => {
+             if (isOriginalAudioSelected()) {
+                 activateOriginalAudioStage(true);
+                 return;
+             }
+             refreshPromptAndCopy(true);
+       });
+
+        els.openLlmBtn.addEventListener('click', () => {
+            let url = els.llmSelect.value;
+            if (url === 'custom') {
+                url = sanitizeHttpUrl(els.customUrl.value);
+                if (!url) {
+                    setStatus('❌ 请输入有效的 http/https 自定义网址', '#f4212e');
+                    els.customUrl.focus();
+                    return;
+                }
+                els.customUrl.value = url;
+                localStorage.setItem('qgr_swm_northstar_llm_custom_url', url);
+            }
+            window.open(url, '_blank', 'noopener,noreferrer');
+            setStatus('已打开大模型窗口，生成完毕后请全选复制代码粘贴回左侧', '#8b98a5');
+        });
+
+        els.autoRunBtn.addEventListener('click', () => runAutoPipeline());
+
+        els.togglePaneBtn.addEventListener('click', () => {
+            const isFull = els.workspace.classList.toggle('is-preview-full');
+            els.togglePaneBtn.textContent = isFull ? '◨ 展开输入栏' : '◧ 收起输入栏';
+        });
+
+        //let inputDebounce = null;
+        els.codeInput.addEventListener('input', () => {
+            delete els.codeInput.dataset.autoOriginal; // ⭐ 用户手动编辑后，解除“自动原文”临时标记
+            if (inputDebounce) clearTimeout(inputDebounce);
+            inputDebounce = setTimeout(renderStagePreview, 260);
+        });
+
+        els.pasteBtn.addEventListener('click', async () => {
+            try {
+                const clip = await navigator.clipboard.readText();
+                if (clip && clip.trim()) {
+                    delete els.codeInput.dataset.autoOriginal; // ⭐ 用户粘贴大模型结果后，视为正式草稿
+                    els.codeInput.value = clip.trim();
+                    renderStagePreview();
+                } else {
+                    setStatus('⚠️ 剪贴板为空', '#f59e0b');
+                }
+            } catch (e) {
+                setStatus('⚠️ 未获取剪贴板权限，请手动 Ctrl+V 粘贴', '#f59e0b');
+            }
+        });
+
+        els.clearBtn.addEventListener('click', () => {
+            delete els.codeInput.dataset.autoOriginal; // ⭐ 清空时一并清理临时标记
+            els.codeInput.value = '';
+            renderStagePreview();
+            setStatus('已清空当前作品输入', '#8b98a5');
+        });
+
+        els.renderBtn.addEventListener('click', () => renderStagePreview());
+
+        els.fullscreenBtn.addEventListener('click', () => {
+            if (!els.stageFrame.classList.contains('is-visible')) {
+                setStatus('⚠️ 请先生成并预览作品后再全屏', '#f59e0b');
+                return;
+            }
+            if (els.stageFrame.requestFullscreen) {
+                els.stageFrame.requestFullscreen().catch(() => {});
+            }
+        });
+
+        els.exportHtmlBtn.addEventListener('click', () => {
+            const built = buildPlayableHtmlFromRaw(els.codeInput.value);
+            if (!built.html) {
+                setStatus('⚠️ 当前没有可导出的作品 HTML', '#f59e0b');
+                return;
+            }
+            const leaderName = sanitizeFilename(
+                (currentCtx && currentCtx.leaderInfo && currentCtx.leaderInfo.name) ||
+                (currentCtx && (currentCtx.subjectName || currentCtx.reportTitle)) ||
+                'MiaoStar'
+            );
+            const filename = leaderName + '_MiaoStar_' + activeFormat + '.html';
+            const blob = new Blob([built.html], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            setStatus('✅ 已导出 ' + filename, '#00ba7c');
+        });
+
+        els.exportJsonBtn.addEventListener('click', () => {
+            const built = buildPlayableHtmlFromRaw(els.codeInput.value);
+            if (!built.json) return;
+            const leaderName = sanitizeFilename(
+                (currentCtx && currentCtx.leaderInfo && currentCtx.leaderInfo.name) ||
+                (currentCtx && (currentCtx.subjectName || currentCtx.reportTitle)) ||
+                'MiaoStar'
+            );
+            const filename = leaderName + '_MiaoStar_audio_script.json';
+            const blob = new Blob([JSON.stringify(built.json, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            setStatus('✅ 已导出音频导演剧本 ' + filename, '#00ba7c');
+        });
+    }
+
+    // --------------------------------------------------------
+    // 公开 API（支持人工交互与未来自动化接入）
+    // --------------------------------------------------------
+    const Studio = {
+        open: async function (ctx) {
+            console.log('[MiaoStar] open v20261209 ctx =', ctx);
+            ensureDom();
+
+            // ⭐ 1. 每次打开先彻底清空上一个节点的定时器和舞台残留
+            if (inputDebounce) {
+                clearTimeout(inputDebounce);
+                inputDebounce = null;
+            }
+            //nodeDraftCache.clear();
+            if (els.codeInput) {
+                els.codeInput.value = '';
+                delete els.codeInput.dataset.autoOriginal;
+            }
+            if (els.stageFrame) {
+                els.stageFrame.classList.remove('is-visible');
+                els.stageFrame.srcdoc = '';
+                els.stageFrame.removeAttribute('srcdoc');
+            }
+            if (els.stageEmpty) els.stageEmpty.style.display = 'flex';
+            if (els.exportJsonBtn) els.exportJsonBtn.style.display = 'none';
+            if (els.draftLen) els.draftLen.textContent = '0 字';
+
+            setStatus('点击「① 复制创作提示词」后发给大模型', '#8b98a5');
+
+            currentCtx = ctx || {};
+            activeFormat = currentCtx.defaultFormat || 'album';
+
+            const leader = currentCtx.leaderInfo || {};
+            const htmlMode = typeof isHtmlReportMode === 'function'
+                ? isHtmlReportMode(currentCtx)
+                : !!(currentCtx.sourceType === 'html' || currentCtx.htmlContent || currentCtx.htmlUrl || currentCtx.reportTitle || (!currentCtx.question && !leader.name));
+
+            els.masterBadge.textContent =
+                leader.name || currentCtx.subjectName || currentCtx.categoryLabel || 'North Star';
+
+            if (currentCtx.question) {
+                els.contextLine.textContent = '问：' + String(currentCtx.question).replace(/\s+/g, ' ').slice(0, 90);
+            } else if (currentCtx.reportTitle || currentCtx.fileName) {
+                els.contextLine.textContent = '📄 ' + String(currentCtx.reportTitle || currentCtx.fileName).slice(0, 90);
+            } else {
+                els.contextLine.textContent = '✨ 多模态内容创意工坊';
+            }
+
+            // 复用用户此前在大模型工作台记忆的网页大模型选择
+            const savedSite = localStorage.getItem('qgr_swm_northstar_llm_site') || DEFAULT_LLM_SITES[0].url;
+            els.llmSelect.innerHTML = '';
+            DEFAULT_LLM_SITES.forEach((s) => {
+                const opt = document.createElement('option');
+                opt.value = s.url;
+                opt.textContent = s.label;
+                if (s.url === savedSite) opt.selected = true;
+                els.llmSelect.appendChild(opt);
+            });
+            els.customUrl.value = localStorage.getItem('qgr_swm_northstar_llm_custom_url') || '';
+            els.customUrl.style.display = els.llmSelect.value === 'custom' ? 'inline-block' : 'none';
+
+            els.pasteBtn.style.display = (navigator.clipboard && navigator.clipboard.readText) ? 'inline-flex' : 'none';
+            els.autoRunBtn.style.display = typeof autoRunnerFn === 'function' ? 'inline-flex' : 'none';
+            els.workspace.classList.remove('is-preview-full');
+            els.togglePaneBtn.textContent = '◧ 收起输入栏';
+
+            renderFormatCards();
+            renderStyleOptions();
+
+            els.pasteHint.textContent = activeFormat === 'audio'
+                ? '粘贴大模型返回的 JSON 剧本'
+                : '粘贴大模型返回的完整 HTML 代码';
+
+            if (!overlayEl.classList.contains('is-open')) {
+                prevBodyOverflow = document.body.style.overflow;
+            }
+            document.body.style.overflow = 'hidden';
+            overlayEl.classList.add('is-open');
+
+            // ⭐ 2. 若未传 answer/htmlContent 但传了 htmlUrl，先拉取并提取正文
+            if (htmlMode && !currentCtx.answer && !currentCtx.htmlContent && currentCtx.htmlUrl && typeof extractTextFromHtmlReport === 'function') {
+                setStatus('⏳ 正在拉取并提取 HTML 报告内容，请稍候...', '#00E5FF');
+                try {
+                    const res = await fetch(currentCtx.htmlUrl, { cache: 'no-store' });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    currentCtx.htmlContent = await res.text();
+                    const parsed = extractTextFromHtmlReport(currentCtx.htmlContent);
+                    currentCtx.answer = parsed.text;
+                    if (!currentCtx.reportTitle && parsed.docTitle) {
+                        currentCtx.reportTitle = parsed.docTitle;
+                        els.contextLine.textContent = '📄 ' + parsed.docTitle.slice(0, 90);
+                    }
+                } catch (err) {
+                    setStatus('❌ HTML 内容拉取失败：' + (err && err.message ? err.message : err), '#f4212e');
+                    return;
+                }
+            }
+
+            // ⭐ 3. 在完成 htmlUrl 拉取之后再读取 cached
+            const cacheKey = getCacheKey(activeFormat);
+            const cached = nodeDraftCache.get(cacheKey) || '';
+            console.log('[MiaoStar] cacheKey =', cacheKey, 'cachedLen =', cached.length);
+            els.codeInput.value = cached;
+
+            if (cached.trim()) {
+                renderStagePreview();
+            } else {
+                renderStagePreview();
+                refreshPromptAndCopy(currentCtx.autoCopy !== false);
+            }
+        },
+
+        close: function () {
+            if (!overlayEl) return;
+            if (inputDebounce) {
+                clearTimeout(inputDebounce);
+                inputDebounce = null;
+                // ⭐ 防止用户刚粘贴完 260ms 内就点关闭导致没来得及存入草稿
+                if (currentCtx && els.codeInput) {
+                    nodeDraftCache.set(getCacheKey(activeFormat), els.codeInput.value.trim());
+                }
+            }
+            overlayEl.classList.remove('is-open');
+            if (els.codeInput) els.codeInput.value = '';
+            if (els.stageFrame) {
+                els.stageFrame.classList.remove('is-visible');
+                els.stageFrame.srcdoc = '';
+                els.stageFrame.removeAttribute('srcdoc'); // 关闭时卸载音频/动画播放
+            }
+            document.body.style.overflow = prevBodyOverflow || '';
+        },
+
+        // 预留：未来接入 API / Agent 后注册此钩子即可全自动运行
+        setAutoRunner: function (runnerFn) {
+            autoRunnerFn = typeof runnerFn === 'function' ? runnerFn : null;
+            if (els && els.autoRunBtn) {
+                els.autoRunBtn.style.display = autoRunnerFn ? 'inline-flex' : 'none';
+            }
+        },
+
+        buildPrompt: buildMiaoStarPrompt
+    };
+
+    window.MiaoStarStudio = Studio;
+})();
