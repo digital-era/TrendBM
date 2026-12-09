@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <!-- 访问守卫：必须放在最前面，且不要加 async / defer -->
   <script src="/scripts/guard.js"></script>
+  <script src="/scripts/miaoStarStudio.js?v=20261209_2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TrendBM · 智源每周热点</title>
   <meta name="description" content="智源每周热点 · 生物医学" />
@@ -279,6 +280,156 @@
       background: #0f1419;
     }
 
+    /* ========== 风格条目子选项浮层 ========== */
+    .trend-popover-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .trend-popover-panel {
+      width: min(390px, 100%);
+      background: #1a2332;
+      border: 1px solid #38444d;
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78);
+      max-height: 78vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .trend-popover-title {
+      font-size: 12px;
+      color: #8b98a5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 8px;
+    }
+    .trend-popover-title strong {
+      color: #00E5FF;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .trend-popover-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .trend-opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #253041;
+      border: 1px solid #38444d;
+      border-radius: 7px;
+      padding: 8px 10px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .trend-opt-row:hover {
+      border-color: #6b7f99;
+      background: #2b384c;
+    }
+    .trend-opt-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #e7e9ea;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .trend-opt-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .trend-icon-btn {
+      width: 30px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid #38444d;
+      background: #16202a;
+      color: #e7e9ea;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .trend-icon-btn:hover {
+      border-color: #00E5FF;
+      color: #00E5FF;
+      background: rgba(0, 229, 255, 0.12);
+    }
+    .trend-icon-btn.miaoxing:hover {
+      border-color: #fbbf24;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+    }
+    .trend-icon-btn:disabled {
+      opacity: 0.45;
+      cursor: wait;
+    }
+
+    /* ========== 喵星处理等待提示 ========== */
+    .miaoxing-loading-toast {
+      position: fixed;
+      inset: 0;
+      z-index: 35000;
+      background: rgba(11, 15, 25, 0.65);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .miaoxing-loading-toast.show {
+      display: flex;
+    }
+    .miaoxing-loading-box {
+      background: #16202a;
+      border: 1px solid #00E5FF;
+      border-radius: 10px;
+      padding: 16px 22px;
+      color: #e7e9ea;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+    }
+    @keyframes trendSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .miaoxing-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(0, 229, 255, 0.25);
+      border-top-color: #00E5FF;
+      border-radius: 50%;
+      animation: trendSpin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
     footer {
       text-align: center;
       margin-top: 56px;
@@ -339,39 +490,41 @@
     <iframe id="readerFrame" class="reader-frame" title="报告内容"></iframe>
   </div>
 
+  <!-- 喵星 HTML 提取等待提示 -->
+  <div id="miaoxingLoading" class="miaoxing-loading-toast" aria-hidden="true">
+    <div class="miaoxing-loading-box">
+      <span class="miaoxing-spinner"></span>
+      <span id="miaoxingLoadingText">🐱 喵星正在提取 HTML 报告内容，请稍候...</span>
+    </div>
+  </div>
+
   <script>
     // ========== 配置 ==========
     const REPO = 'digital-era/TrendBM'; // 请替换为实际仓库路径
     const BRANCH = 'main';
     const SITE_ORIGIN = 'https://trendbm.aivibeinvest.com'; // 请替换为实际站点域名
     const MAX_ITEMS_PER_COLUMN = 30;   // 每个专栏最多展示的文章数
-    
-    // 美化显示名称
-    function prettyName(filename) {
-      // 移除扩展名
-      let name = filename.replace(/\.html$/i, '');
-      // 提取日期
-      const dateMatch = name.match(/(\d{4}[-.]\d{2}[-.]\d{2})/);
-      if (dateMatch) {
-        const date = dateMatch[1].replace(/\./g, '-');
-        // 移除原文件名中的日期部分，保留前缀
-        let prefix = name.replace(dateMatch[0], '').replace(/_/g, ' ').trim();
-        if (prefix) {
-          return `${prefix} ·  · ${date}`;
-        }
-        return date;
-      }
-      // 如果没有日期，就把下划线换成 ·
-      return name.replace(/_/g, ' · ');
+
+    const HT_OPTION_DEFS = [
+      { label: '智源热点图谱', matchTags: ['智源每周热点', '智源热点图谱'] }
+    ];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
-    
-    // 从文件名提取日期（用于排序），没有日期返回 0
-    function extractDateFromName(name) {
-      const m = name.match(/(\d{4})[-.](\d{2})[-.](\d{2})/);
-      if (!m) return 0;
-      return new Date(`${m[1]}-${m[2]}-${m[3]}`).getTime();
+
+    // 提取规范日期 YYYY-MM-DD 与时间戳
+    function parseDateInfo(filename) {
+      const m = String(filename || '').match(/(\d{4})[-.](\d{2})[-.](\d{2})/);
+      if (!m) return { dateStr: '', ts: 0 };
+      const dateStr = `${m[1]}-${m[2]}-${m[3]}`;
+      return { dateStr, ts: new Date(dateStr).getTime() || 0 };
     }
-    
+
     // 获取某个目录下的所有 .html 文件（只请求一次）
     async function fetchDirFiles(dir) {
       const url = `https://api.github.com/repos/${REPO}/contents/${dir}?ref=${BRANCH}`;
@@ -380,32 +533,29 @@
       const data = await res.json();
       return data.filter(item => item.type === 'file' && /\.html$/i.test(item.name));
     }
-    
+
+    // ========== 同页阅读器 ==========
     let readerOpen = false;
-    
+
     function openReader(url, title) {
       const overlay = document.getElementById('readerOverlay');
       const frame = document.getElementById('readerFrame');
       const titleEl = document.getElementById('readerTitle');
       const openNew = document.getElementById('readerOpenNew');
-    
+
       titleEl.textContent = title || '智源每周热点';
       openNew.href = url;
-    
-      // 先清空，避免旧内容闪一下
       frame.src = 'about:blank';
-    
+
       overlay.classList.add('open');
       overlay.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
       readerOpen = true;
-    
-      // 只推一次历史（用 hash，便于识别）
+
       if (location.hash !== '#reader') {
         history.pushState({ reader: true }, '', '#reader');
       }
-    
-      // 同域用 replace，减少 iframe 额外历史记录
+
       frame.onload = function () {
         frame.onload = null;
         try {
@@ -414,104 +564,338 @@
           frame.src = url;
         }
       };
-      // 触发一次 about:blank 的 onload
       frame.src = 'about:blank';
     }
-    
+
     function closeReader(fromPopstate) {
       if (!readerOpen && !document.getElementById('readerOverlay').classList.contains('open')) {
         return;
       }
-    
       const overlay = document.getElementById('readerOverlay');
       const frame = document.getElementById('readerFrame');
-    
+
       overlay.classList.remove('open');
       overlay.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
       readerOpen = false;
-    
-      // 立刻清空，避免出现「只剩标题的黑页」
       frame.src = 'about:blank';
-    
-      // 仅在点 ✕ / ESC 时主动退历史；浏览器后退触发的 popstate 不再 back
+
       if (!fromPopstate && location.hash === '#reader') {
         history.back();
       } else if (location.hash === '#reader') {
-        // popstate 后若 hash 还在，清掉（兼容部分浏览器）
         history.replaceState(null, '', location.pathname + location.search);
       }
     }
-    
-    // 关闭按钮 / ESC
+
+    // ========== 1. 按日期聚合成列表条目 ==========
+    function groupFilesForColumn(files, dir) {
+      const limited = files.slice(0, MAX_ITEMS_PER_COLUMN);
+      const groupMap = new Map();
+
+      limited.forEach(file => {
+        const { dateStr, ts } = parseDateInfo(file.name);
+        const key = dateStr || file.name;
+        if (!groupMap.has(key)) {
+          const displayTitle = dateStr ? `智源每周热点 · · ${dateStr}` : file.name.replace(/\.html$/i, '');
+          groupMap.set(key, {
+            dir,
+            dateStr,
+            ts,
+            displayTitle,
+            subjectName: '智源每周热点',
+            files: []
+          });
+        }
+        groupMap.get(key).files.push(file);
+      });
+
+      const entries = Array.from(groupMap.values());
+      entries.sort((a, b) => {
+        if (b.ts !== a.ts) return b.ts - a.ts;
+        return b.displayTitle.localeCompare(a.displayTitle, 'zh');
+      });
+      return entries;
+    }
+
+    function resolveEntryOptions(entry) {
+      const options = [];
+      HT_OPTION_DEFS.forEach(def => {
+        const matchedFile = entry.files.find(f =>
+          def.matchTags.some(tag => f.name.toUpperCase().includes(tag.toUpperCase()))
+        ) || (entry.files.length >= 1 ? entry.files[0] : null);
+
+        if (matchedFile) {
+          options.push({
+            optionLabel: def.label, // 智源热点图谱
+            file: matchedFile,
+            url: `${SITE_ORIGIN}/${entry.dir}/${encodeURIComponent(matchedFile.name)}`
+          });
+        }
+      });
+      return options;
+    }
+
+    // ========== 2. HTML 拉取与正文结构化提取（供喵星使用） ==========
+    function setMiaoxingLoading(show, text) {
+      const el = document.getElementById('miaoxingLoading');
+      const txtEl = document.getElementById('miaoxingLoadingText');
+      if (!el) return;
+      if (text && txtEl) txtEl.textContent = text;
+      el.classList.toggle('show', !!show);
+      el.setAttribute('aria-hidden', show ? 'false' : 'true');
+    }
+
+    async function fetchReportHtmlText(entry, opt) {
+      const rawProxyUrl = `https://githubproxy.aivibeinvest.com/${REPO}/${BRANCH}/${entry.dir}/${encodeURIComponent(opt.file.name)}?_t=${Date.now()}`;
+      const rawGithubUrl = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${entry.dir}/${encodeURIComponent(opt.file.name)}?_t=${Date.now()}`;
+      const candidates = [opt.url, rawProxyUrl, rawGithubUrl];
+      if (opt.file.download_url) candidates.push(opt.file.download_url);
+
+      let lastErr = null;
+      for (const u of candidates) {
+        try {
+          const res = await fetch(u, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          if (text && text.trim().length > 20) return text;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('获取报告 HTML 内容失败');
+    }
+
+    function extractTextFromReportHtml(htmlStr) {
+      const doc = new DOMParser().parseFromString(String(htmlStr || ''), 'text/html');
+      const docTitle = (doc.querySelector('title')?.textContent || '').trim();
+      const body = doc.body;
+      if (!body) return { docTitle, text: String(htmlStr || '').trim() };
+
+      body.querySelectorAll('script, style, noscript, svg, iframe, button').forEach(n => n.remove());
+
+      body.querySelectorAll('table').forEach(tbl => {
+        const lines = [];
+        tbl.querySelectorAll('tr').forEach((tr, idx) => {
+          const cells = Array.from(tr.querySelectorAll('th, td')).map(td =>
+            td.textContent.replace(/\s+/g, ' ').trim()
+          );
+          if (cells.length) {
+            lines.push('| ' + cells.join(' | ') + ' |');
+            if (idx === 0) lines.push('| ' + cells.map(() => '---').join(' | ') + ' |');
+          }
+        });
+        const pre = doc.createElement('div');
+        pre.textContent = '\n' + lines.join('\n') + '\n';
+        tbl.replaceWith(pre);
+      });
+
+      body.querySelectorAll('h1, h2, h3, h4, p, li, section, article').forEach(el => {
+        el.insertAdjacentText('beforebegin', '\n');
+        el.insertAdjacentText('afterend', '\n');
+      });
+
+      const rawText = (body.textContent || '')
+        .replace(/\u00a0/g, ' ')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+
+      return { docTitle, text: rawText };
+    }
+
+    let isOpeningMiaoxing = false;
+    async function openMiaoxingWithHtml(entry, opt) {
+      if (isOpeningMiaoxing) return;
+      if (!window.MiaoStarStudio || typeof window.MiaoStarStudio.open !== 'function') {
+        alert('喵星模块（miaoStarStudio.js）尚未加载，请检查脚本路径。');
+        return;
+      }
+
+      isOpeningMiaoxing = true;
+      setMiaoxingLoading(true, `🐱 喵星正在拉取并提取「${opt.optionLabel}」HTML 内容...`);
+      await new Promise(r => requestAnimationFrame(r));
+
+      try {
+        const htmlStr = await fetchReportHtmlText(entry, opt);
+        setMiaoxingLoading(true, `🐱 正在提纯「${opt.optionLabel}」正文结构...`);
+        const extracted = extractTextFromReportHtml(htmlStr);
+        if (!extracted.text) throw new Error('HTML 正文提取结果为空');
+
+        const reportTitle = `${entry.subjectName} · ${opt.optionLabel}${entry.dateStr ? ' (' + entry.dateStr + ')' : ''}`;
+
+        setMiaoxingLoading(false);
+
+        window.MiaoStarStudio.open({
+          sourceType: 'html',
+          reportKey: `trendbm/${entry.dir}/${opt.file.name}`,
+          fileName: opt.file.name,
+          subjectName: entry.subjectName,
+          categoryLabel: '智源每周热点',
+          reportTitle: reportTitle,
+          dateStr: entry.dateStr || '',
+          htmlContent: htmlStr,
+          answer: extracted.text,
+          lang: 'zh-CN'
+        });
+      } catch (err) {
+        alert('❌ 喵星提取 HTML 失败：' + (err && err.message ? err.message : err));
+      } finally {
+        isOpeningMiaoxing = false;
+        setMiaoxingLoading(false);
+      }
+    }
+
+    // ========== 3. skdetail 风格子选项浮层 ==========
+    let activePopoverMask = null;
+
+    function closeEntryPopover() {
+      if (activePopoverMask) {
+        activePopoverMask.remove();
+        activePopoverMask = null;
+      }
+    }
+
+    function openEntryPopover(entry) {
+      closeEntryPopover();
+      const options = resolveEntryOptions(entry);
+
+      const mask = document.createElement('div');
+      mask.className = 'trend-popover-mask';
+      mask.onclick = () => closeEntryPopover();
+
+      const panel = document.createElement('div');
+      panel.className = 'trend-popover-panel';
+      panel.onclick = (e) => e.stopPropagation();
+
+      const header = document.createElement('div');
+      header.className = 'trend-popover-title';
+      header.innerHTML = `<strong>${escapeHtml(entry.displayTitle)}</strong><span style="flex-shrink:0;">点击空白关闭</span>`;
+      panel.appendChild(header);
+
+      const listEl = document.createElement('div');
+      listEl.className = 'trend-popover-list';
+
+      if (options.length === 0) {
+        listEl.innerHTML = `<div class="status">当日暂无匹配报告文件</div>`;
+      } else {
+        options.forEach(opt => {
+          const row = document.createElement('div');
+          row.className = 'trend-opt-row';
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'trend-opt-label';
+          labelSpan.textContent = opt.optionLabel;
+          labelSpan.title = opt.file.name;
+
+          const actions = document.createElement('div');
+          actions.className = 'trend-opt-actions';
+
+          // 图标 1：当日对应 HTML 文章链接图标（保留 trendBM 同页阅读器体验）
+          const linkBtn = document.createElement('a');
+          linkBtn.className = 'trend-icon-btn';
+          linkBtn.title = `打开文章：${opt.file.name}`;
+          linkBtn.innerHTML = '📄';
+          linkBtn.href = 'javascript:void(0)';
+          linkBtn.onclick = (e) => {
+            e.preventDefault();
+            closeEntryPopover();
+            openReader(opt.url, `${entry.subjectName} · ${opt.optionLabel}${entry.dateStr ? ' · ' + entry.dateStr : ''}`);
+          };
+
+          // 图标 2：喵星图标（提取对应 HTML 内容打开喵星）
+          const catBtn = document.createElement('button');
+          catBtn.type = 'button';
+          catBtn.className = 'trend-icon-btn miaoxing';
+          catBtn.title = `喵星提取解析：${opt.file.name}`;
+          catBtn.innerHTML = '🐱';
+          catBtn.onclick = () => {
+            closeEntryPopover();
+            openMiaoxingWithHtml(entry, opt);
+          };
+
+          actions.appendChild(linkBtn);
+          actions.appendChild(catBtn);
+          row.appendChild(labelSpan);
+          row.appendChild(actions);
+          listEl.appendChild(row);
+        });
+      }
+
+      panel.appendChild(listEl);
+      mask.appendChild(panel);
+      document.body.appendChild(mask);
+      activePopoverMask = mask;
+    }
+
+    // 统一绑定关闭事件
     document.getElementById('readerClose').addEventListener('click', () => closeReader(false));
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeReader(false);
+      if (e.key === 'Escape') {
+        if (activePopoverMask) closeEntryPopover();
+        else closeReader(false);
+      }
     });
-    
-    // 浏览器后退 / 前进
     window.addEventListener('popstate', () => {
       if (readerOpen || document.getElementById('readerOverlay').classList.contains('open')) {
         closeReader(true);
       }
     });
-    
-    // 渲染列表（同页打开）
-    function renderList(containerId, files, dir) {
+
+    // ========== 4. 渲染列表 ==========
+    function renderGroupedList(containerId, entries) {
       const ul = document.getElementById(containerId);
-      if (!files.length) {
+      if (!entries.length) {
         ul.innerHTML = '<li class="status">暂无文件</li>';
         return;
       }
-    
-      ul.innerHTML = files.map(file => {
-        const display = prettyName(file.name);
-        const href = `${SITE_ORIGIN}/${dir}/${encodeURIComponent(file.name)}`;
-    
-        return `
-          <li class="file-item">
-            <a href="javascript:void(0)" title="${file.name}"
-               data-reader-url="${href}" data-reader-title="${display}">
-              <span class="file-icon">📄</span>
-              <span class="file-name">${display}</span>
-              <span class="arrow">→</span>
-            </a>
-          </li>
+
+      ul.innerHTML = '';
+      entries.forEach(entry => {
+        const li = document.createElement('li');
+        li.className = 'file-item';
+
+        const a = document.createElement('a');
+        a.href = 'javascript:void(0)';
+        a.title = `点击查看选项 (${entry.files.map(f => f.name).join(', ')})`;
+        a.innerHTML = `
+          <span class="file-icon">📄</span>
+          <span class="file-name">${escapeHtml(entry.displayTitle)}</span>
+          <span class="arrow">→</span>
         `;
-      }).join('');
-    
-      ul.querySelectorAll('a[data-reader-url]').forEach(a => {
         a.addEventListener('click', (e) => {
           e.preventDefault();
-          openReader(a.dataset.readerUrl, a.dataset.readerTitle);
+          openEntryPopover(entry);
         });
+
+        li.appendChild(a);
+        ul.appendChild(li);
       });
     }
-    
+
     // ========== 主加载逻辑 ==========
     async function loadAll() {
       try {
         const files = await fetchDirFiles('ht');
-    
+
         // 按文件名中的日期倒序（最新在前），没有日期的排后面
         files.sort((a, b) => {
-          const da = extractDateFromName(a.name);
-          const db = extractDateFromName(b.name);
+          const da = parseDateInfo(a.name).ts;
+          const db = parseDateInfo(b.name).ts;
           if (db !== da) return db - da;
           return b.name.localeCompare(a.name, 'zh');
         });
 
-        renderList('list-ht', files.slice(0, MAX_ITEMS_PER_COLUMN), 'ht');
+        const entries = groupFilesForColumn(files, 'ht');
+        renderGroupedList('list-ht', entries);
       } catch (err) {
         console.error('ht', err);
         const el = document.getElementById('list-ht');
         if (el) {
-          el.innerHTML = `<li class="status error">加载失败：${err.message}</li>`;
+          el.innerHTML = `<li class="status error">加载失败：${escapeHtml(err.message)}</li>`;
         }
       }
     }
-    
-    // 页面加载后执行
+
     loadAll();
   </script>
 </body>
