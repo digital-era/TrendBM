@@ -15,7 +15,7 @@
  */
 
 const GITHUB_OWNER = 'digital-era';
-const GITHUB_REPO = 'Trend';
+const GITHUB_REPO = 'TrendBM';
 const GITHUB_BRANCH = 'main';
 
 const ALLOWED_DIRS = new Set(['ht']);
